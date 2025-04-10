@@ -2,8 +2,12 @@
 
 @theme {
   --color-primary: #fff;
+  --color-secondary: #111;
+  --color-secondary-hover: #333;
+  --color-primary-hover: #f3f4f6;
 }
 
 body {
   background-color: var(--color-primary);
+  font-family: var(--font-poppins);
 }

@@ -1,0 +1,24 @@
+import React from "react"
+
+export default function CustomButton({
+  children,
+  className,
+  variant = "secondary",
+}: {
+  children: React.ReactNode
+  className?: string
+  variant?: "primary" | "secondary"
+}) {
+  return (
+    <button
+      onClick={() => {}}
+      className={`${
+        variant === "primary"
+          ? "bg-primary text-secondary hover:bg-primary-hover"
+          : "bg-secondary text-primary hover:bg-secondary-hover"
+      } px-4 py-3 rounded-lg flex gap-2 items-center justify-center hover:scale-102 transition-all duration-200 hover:cursor-pointer ${className}`}
+    >
+      {children}
+    </button>
+  )
+}
