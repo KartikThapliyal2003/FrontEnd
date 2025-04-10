@@ -11,7 +11,7 @@ export default function Home() {
       <PageContainer>
         <Hero />
       </PageContainer>
-      <div className="bg-primary-hover h-screen w-screen"></div>
+      {/* <div className="bg-primary-hover h-screen w-screen"></div> */}
     </div>
   )
 }

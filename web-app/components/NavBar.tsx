@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react"
 import CustomButton from "@/components/ui/Button"
 import { Menu, X } from "lucide-react"
 import { brandName } from "@/constants/brandName"
-
+import Link from "next/link"
 const navItems = [
   {
     label: "Features",
@@ -47,9 +47,9 @@ export default function NavBar() {
     >
       <div className="container-custom flex items-center justify-between">
         <div className="flex items-center">
-          <a href="/" className="text-2xl font-bold text-secondary">
+          <Link href="/" className="text-2xl font-bold text-secondary">
             {brandName}
-          </a>
+          </Link>
         </div>
 
         {/* Desktop Navigation */}
@@ -93,7 +93,7 @@ export default function NavBar() {
                 {item.label}
               </a>
             ))}
-            <CustomButton className="bg-secondary hover:bg-secondary-hover text-primary w-full">
+            <CustomButton className="bg-secondary hover:bg-secondary-hover text-secondary-text w-full">
               Download App
             </CustomButton>
           </div>

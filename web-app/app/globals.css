@@ -1,10 +1,39 @@
 @import "tailwindcss";
 
 @theme {
-  --color-primary: #fff;
+  --color-primary: #fefaf6;
+  --color-primary-hover: #fcf2e8;
   --color-secondary: #111;
+  --color-secondary-text: #e69a4d;
   --color-secondary-hover: #333;
-  --color-primary-hover: #f3f4f6;
+
+  --color-beam-1: #e69a4d;
+  --color-beam-2: #eecf9c;
+  --color-beam-3: #3d9f8e;
+
+  --animate-rotate-beam: rotate-beam 20s linear infinite;
+  --animate-move-beam: move-beam 8s ease-in-out infinite;
+
+  @keyframes rotate-beam {
+    0% {
+      transform: rotate(0deg);
+    }
+    100% {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes move-beam {
+    0%,
+    100% {
+      transform: translateX(-50%) translateY(-50%);
+      opacity: 0.1;
+    }
+    50% {
+      transform: translateX(0%) translateY(0%);
+      opacity: 0.3;
+    }
+  }
 }
 
 body {
