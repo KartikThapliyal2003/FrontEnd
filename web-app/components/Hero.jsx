@@ -20,21 +20,21 @@ const heroItems = [
 
 export default function Hero() {
   return (
-    <div className="flex flex-col lg:flex-row justify-between items-center max-w-7xl mx-auto px-4 py-12 gap-8">
-      <div className="flex-1 space-y-6">
-        <h1 className="text-5xl font-bold leading-tight text-secondary">
+    <div className="flex flex-col md:flex-row justify-between items-center max-w-7xl mx-auto px-4 py-8 lg:py-12 gap-8">
+      <div className="flex-1 space-y-4 lg:space-y-6 w-full lg:max-w-xl">
+        <h1 className="text-4xl lg:text-5xl font-bold leading-tight text-secondary">
           Ride with us,
           <br />
           save more than ever
         </h1>
 
-        <p className="text-secondary-hover text-lg">
+        <p className="text-base lg:text-lg text-secondary-hover">
           Experience the most affordable ride-hailing service, offering
           unbeatable prices without compromising on safety, comfort, and
           convenience.
         </p>
 
-        <div className="flex flex-wrap gap-4">
+        <div className="flex flex-wrap gap-3 lg:gap-4">
           <CustomButton>
             Download App
             <Download className="h-5 w-5 text-primary" />
@@ -42,24 +42,27 @@ export default function Hero() {
           <CustomButton variant="primary">Learn More</CustomButton>
         </div>
 
-        <div className="flex flex-wrap gap-6 pt-4">
+        <div className="flex flex-wrap gap-4 lg:gap-6 pt-2 lg:pt-4">
           {heroItems.map((item) => (
             <div className="flex items-center gap-2" key={item.text}>
               <item.icon className="h-5 w-5 text-secondary" />
-              <span className="text-gray-600">{item.text}</span>
+              <span className="text-sm lg:text-base text-gray-600">
+                {item.text}
+              </span>
             </div>
           ))}
         </div>
       </div>
 
-      <div className="flex-1 relative w-full">
+      <div className="flex-1 w-full lg:max-w-xl">
         <div className="aspect-[4/3.5] relative">
           <Image
-            src="/hero-image.png"
+            src="/hero-gif.gif"
             alt="Premium car interior"
             fill
-            className="object-cover rounded-3xl"
+            className="object-cover rounded-2xl lg:rounded-3xl"
             priority
+            sizes="(max-width: 1024px) 100vw, 50vw"
           />
         </div>
       </div>
