@@ -3,15 +3,19 @@
 import React from "react"
 import NavBar from "@/components/NavBar"
 import Hero from "@/components/Hero"
-import PageContainer from "@/components/ui/PageContainer"
+import Features from "@/components/Features"
+import Footer from "@/components/Footer"
+import AnimatedPageContainer from "@/components/ui/AnimatedPageContainer"
+
 export default function Home() {
   return (
     <div>
       <NavBar />
-      <PageContainer>
+      <AnimatedPageContainer>
         <Hero />
-      </PageContainer>
-      {/* <div className="bg-primary-hover h-screen w-screen"></div> */}
+        <Features />
+      </AnimatedPageContainer>
+      <Footer />
     </div>
   )
 }

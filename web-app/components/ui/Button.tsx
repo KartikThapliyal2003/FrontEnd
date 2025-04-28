@@ -4,14 +4,16 @@ export default function CustomButton({
   children,
   className,
   variant = "secondary",
+  clickFunction,
 }: {
   children: React.ReactNode
   className?: string
   variant?: "primary" | "secondary"
+  clickFunction?: () => void
 }) {
   return (
     <button
-      onClick={() => {}}
+      onClick={clickFunction}
       className={`${
         variant === "primary"
           ? "bg-transparent text-secondary hover:bg-primary-hover"

@@ -3,18 +3,15 @@ import CustomButton from "@/components/ui/Button"
 import { Menu, X } from "lucide-react"
 import { brandName } from "@/constants/brandName"
 import Link from "next/link"
+
 const navItems = [
   {
     label: "Features",
     href: "#features",
   },
   {
-    label: "How It Works",
-    href: "#how-it-works",
-  },
-  {
     label: "Drive",
-    href: "#drive",
+    href: "/driver/register",
   },
 ]
 
@@ -26,8 +23,22 @@ export default function NavBar() {
     setIsMenuOpen(!isMenuOpen)
   }
 
+  const handleScroll = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    href: string
+  ) => {
+    if (href.startsWith("#")) {
+      e.preventDefault()
+      const element = document.querySelector(href)
+      if (element) {
+        element.scrollIntoView({ behavior: "smooth" })
+        setIsMenuOpen(false)
+      }
+    }
+  }
+
   useEffect(() => {
-    const handleScroll = () => {
+    const handleScrollEffect = () => {
       if (window.scrollY > 20) {
         setScrolled(true)
       } else {
@@ -35,8 +46,8 @@ export default function NavBar() {
       }
     }
 
-    window.addEventListener("scroll", handleScroll)
-    return () => window.removeEventListener("scroll", handleScroll)
+    window.addEventListener("scroll", handleScrollEffect)
+    return () => window.removeEventListener("scroll", handleScrollEffect)
   }, [])
 
   return (
@@ -58,6 +69,7 @@ export default function NavBar() {
             <a
               key={item.label}
               href={item.href}
+              onClick={(e) => handleScroll(e, item.href)}
               className="text-secondary-hover font-medium hover:text-cab-teal transition-colors"
             >
               {item.label}
@@ -87,8 +99,8 @@ export default function NavBar() {
               <a
                 key={item.label}
                 href={item.href}
+                onClick={(e) => handleScroll(e, item.href)}
                 className="text-secondary-hover hover:text-cab-teal transition-colors py-2"
-                onClick={toggleMenu}
               >
                 {item.label}
               </a>

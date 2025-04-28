@@ -1,8 +1,12 @@
 import React from "react"
 
-export default function PageContainer({ children }) {
+export default function AnimatedBackground({
+  children,
+}: {
+  children: React.ReactNode
+}) {
   return (
-    <div className="relative pt-20 min-h-screen w-screen bg-white overflow-hidden">
+    <div className="relative min-h-screen w-full bg-white overflow-hidden">
       <div className="absolute inset-0">
         <div className="absolute inset-0 bg-gradient-to-r from-[var(--color-beam-1)]/5 via-[var(--color-beam-2)]/5 to-[var(--color-beam-3)]/5" />
       </div>
