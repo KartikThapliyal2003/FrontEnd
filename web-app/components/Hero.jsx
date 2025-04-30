@@ -60,6 +60,7 @@ export default function Hero() {
             src="/hero-gif.gif"
             alt="Premium car interior"
             fill
+            unoptimized
             className="object-cover rounded-2xl lg:rounded-3xl"
             priority
             sizes="(max-width: 1024px) 100vw, 50vw"

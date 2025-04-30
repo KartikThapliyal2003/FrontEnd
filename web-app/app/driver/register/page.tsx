@@ -1,56 +1,47 @@
 "use client"
 
-import React, { useState } from "react"
+import React, { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
-import PhoneInput from "@/components/driver/PhoneInput"
-import FileUpload from "@/components/driver/FileUpload"
 import CustomButton from "@/components/ui/Button"
 import Input from "@/components/ui/Input"
-import DriverNavBar from "@/components/driver/DriverNavBar"
-import AnimatedBackground from "@/components/ui/AnimatedBackground"
+import api from "@/utils/api"
+import { showSuccess, showError } from "@/utils/toast"
+import AuthLayout from "@/components/driver/AuthLayout"
+import PasswordInput from "@/components/ui/PasswordInput"
+import axios from "axios"
 
 interface FormData {
   name: string
-  phone: string
   email: string
-  address: string
-  vehicleNumber: string
-  vehicleModel: string
-  vehicleYear: string
-  adharCard: File | undefined
-  rcBook: File | undefined
-  drivingLicense: File | undefined
+  password: string
+  confirmPassword: string
 }
 
 interface FormErrors {
   name?: string
-  phone?: string
   email?: string
-  address?: string
-  vehicleNumber?: string
-  vehicleModel?: string
-  vehicleYear?: string
-  adharCard?: string
-  rcBook?: string
-  drivingLicense?: string
+  password?: string
+  confirmPassword?: string
 }
 
 export default function DriverRegister() {
   const router = useRouter()
   const [formData, setFormData] = useState<FormData>({
     name: "",
-    phone: "",
     email: "",
-    address: "",
-    vehicleNumber: "",
-    vehicleModel: "",
-    vehicleYear: "",
-    adharCard: undefined,
-    rcBook: undefined,
-    drivingLicense: undefined,
+    password: "",
+    confirmPassword: "",
   })
   const [errors, setErrors] = useState<FormErrors>({})
+  const [isSubmitting, setIsSubmitting] = useState(false)
+
+  useEffect(() => {
+    const token = localStorage.getItem("driverToken")
+    if (token) {
+      router.push("/driver/profile")
+    }
+  }, [router])
 
   const handleInputChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
@@ -60,169 +51,130 @@ export default function DriverRegister() {
     setErrors((prev) => ({ ...prev, [name]: undefined }))
   }
 
-  const handlePhoneChange = (value: string) => {
-    setFormData((prev) => ({ ...prev, phone: value }))
-    setErrors((prev) => ({ ...prev, phone: undefined }))
-  }
-
-  const handleFileChange = (name: keyof FormData, file: File) => {
-    setFormData((prev) => ({ ...prev, [name]: file }))
-    setErrors((prev) => ({ ...prev, [name]: undefined }))
-  }
-
   const validateForm = () => {
     const newErrors: FormErrors = {}
-    if (!formData.name) newErrors.name = "Name is required"
-    if (!formData.phone) newErrors.phone = "Phone number is required"
-    if (!formData.email) newErrors.email = "Email is required"
-    if (!formData.address) newErrors.address = "Address is required"
-    if (!formData.vehicleNumber)
-      newErrors.vehicleNumber = "Vehicle number is required"
-    if (!formData.vehicleModel)
-      newErrors.vehicleModel = "Vehicle model is required"
-    if (!formData.vehicleYear)
-      newErrors.vehicleYear = "Vehicle year is required"
-    if (!formData.adharCard) newErrors.adharCard = "Aadhar card is required"
-    if (!formData.rcBook) newErrors.rcBook = "RC book is required"
-    if (!formData.drivingLicense)
-      newErrors.drivingLicense = "Driving license is required"
+
+    if (!formData.name) {
+      newErrors.name = "Name is required"
+    }
+
+    if (!formData.email) {
+      newErrors.email = "Email is required"
+    } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
+      newErrors.email = "Please enter a valid email address"
+    }
+
+    if (!formData.password) {
+      newErrors.password = "Password is required"
+    } else if (formData.password.length < 8) {
+      newErrors.password = "Password must be at least 8 characters"
+    }
+
+    if (!formData.confirmPassword) {
+      newErrors.confirmPassword = "Confirm password is required"
+    } else if (formData.password !== formData.confirmPassword) {
+      newErrors.confirmPassword = "Passwords do not match"
+    }
 
     setErrors(newErrors)
     return Object.keys(newErrors).length === 0
   }
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+
     if (validateForm()) {
-      // TODO: Implement registration logic
-      router.push("/driver/login")
+      try {
+        setIsSubmitting(true)
+
+        const response = await api.post(`/auth/signup`, {
+          name: formData.name,
+          email: formData.email,
+          password: formData.password,
+        })
+
+        const { access_token } = response.data
+
+        localStorage.setItem("driverToken", access_token)
+
+        showSuccess("Registration successful! Please verify your email.")
+
+        router.push(`/driver/verify-email?email=${formData.email}`)
+      } catch (error) {
+        if (axios.isAxiosError(error)) {
+          showError(
+            error.response?.data?.message ||
+              "Registration failed. Please try again."
+          )
+        } else {
+          showError("An unexpected error occurred. Please try again later.")
+        }
+      } finally {
+        setIsSubmitting(false)
+      }
     }
   }
 
   return (
-    <AnimatedBackground>
-      <DriverNavBar />
-      <div className="min-h-screen flex items-center justify-center px-4 py-8 pt-24">
-        <div className="w-full max-w-5xl mx-auto">
-          <div className="bg-white p-6 md:p-10 rounded-xl shadow-sm">
-            <div className="text-center mb-8">
-              <h2 className="text-3xl font-bold text-secondary">
-                Driver Registration
-              </h2>
-              <p className="mt-2 text-secondary-hover">
-                Fill in your details to become a driver
-              </p>
-            </div>
+    <AuthLayout
+      title="Driver Registration"
+      subtitle="Create an account to get started"
+    >
+      <form onSubmit={handleSubmit} className="space-y-6">
+        <Input
+          label="Full Name"
+          name="name"
+          value={formData.name}
+          onChange={handleInputChange}
+          error={errors.name}
+        />
 
-            <form onSubmit={handleSubmit} className="space-y-8">
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                {/* Left column - Regular input fields */}
-                <div className="space-y-6">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <Input
-                      label="Full Name"
-                      name="name"
-                      value={formData.name}
-                      onChange={handleInputChange}
-                      error={errors.name}
-                    />
+        <Input
+          label="Email"
+          type="email"
+          name="email"
+          value={formData.email}
+          onChange={handleInputChange}
+          error={errors.email}
+        />
 
-                    <PhoneInput
-                      value={formData.phone}
-                      onChange={handlePhoneChange}
-                      error={errors.phone}
-                    />
+        <PasswordInput
+          label="Password"
+          name="password"
+          value={formData.password}
+          onChange={handleInputChange}
+          error={errors.password}
+        />
 
-                    <Input
-                      label="Email"
-                      type="email"
-                      name="email"
-                      value={formData.email}
-                      onChange={handleInputChange}
-                      error={errors.email}
-                    />
+        <PasswordInput
+          label="Confirm Password"
+          name="confirmPassword"
+          value={formData.confirmPassword}
+          onChange={handleInputChange}
+          error={errors.confirmPassword}
+        />
 
-                    <Input
-                      label="Vehicle Number"
-                      name="vehicleNumber"
-                      value={formData.vehicleNumber}
-                      onChange={handleInputChange}
-                      error={errors.vehicleNumber}
-                    />
+        <p className="text-xs text-gray-600">
+          After registration, you&apos;ll need to verify your email and complete
+          your profile with additional information.
+        </p>
 
-                    <Input
-                      label="Vehicle Model"
-                      name="vehicleModel"
-                      value={formData.vehicleModel}
-                      onChange={handleInputChange}
-                      error={errors.vehicleModel}
-                    />
+        <CustomButton className="w-full">
+          {isSubmitting ? "Creating Account..." : "Create Account"}
+        </CustomButton>
+      </form>
 
-                    <Input
-                      label="Vehicle Year"
-                      name="vehicleYear"
-                      value={formData.vehicleYear}
-                      onChange={handleInputChange}
-                      error={errors.vehicleYear}
-                    />
-                  </div>
-
-                  <Input
-                    label="Address"
-                    name="address"
-                    value={formData.address}
-                    onChange={handleInputChange}
-                    error={errors.address}
-                    multiline
-                    rows={6}
-                  />
-                </div>
-
-                {/* Right column - File upload fields */}
-                <div className="space-y-6">
-                  <h3 className="text-xl font-medium text-secondary">
-                    Required Documents
-                  </h3>
-                  <p className="text-secondary-hover mb-4">
-                    Please upload clear images or PDFs of the following
-                    documents
-                  </p>
-                  <FileUpload
-                    label="Aadhar Card"
-                    value={formData.adharCard}
-                    onChange={(file) => handleFileChange("adharCard", file)}
-                    error={errors.adharCard}
-                  />
-                  <FileUpload
-                    label="RC Book"
-                    value={formData.rcBook}
-                    onChange={(file) => handleFileChange("rcBook", file)}
-                    error={errors.rcBook}
-                  />
-                  <FileUpload
-                    label="Driving License"
-                    value={formData.drivingLicense}
-                    onChange={(file) =>
-                      handleFileChange("drivingLicense", file)
-                    }
-                    error={errors.drivingLicense}
-                  />
-                </div>
-              </div>
-
-              <div className="flex items-center justify-between pt-4 border-t mt-6">
-                <Link
-                  href="/driver/login"
-                  className="text-secondary-hover hover:text-secondary text-sm"
-                >
-                  Already have an account? <b>Login</b>
-                </Link>
-                <CustomButton variant="secondary">Register</CustomButton>
-              </div>
-            </form>
-          </div>
-        </div>
+      <div className="text-center mt-4">
+        <p className="text-secondary-hover">
+          Already have an account?{" "}
+          <Link
+            href="/driver/login"
+            className="text-secondary hover:text-secondary-hover font-medium"
+          >
+            Login here
+          </Link>
+        </p>
       </div>
-    </AnimatedBackground>
+    </AuthLayout>
   )
 }
