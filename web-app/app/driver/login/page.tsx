@@ -1,140 +1,167 @@
 "use client"
 
-import React, { useState } from "react"
+import React, { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
-import PhoneInput from "@/components/driver/PhoneInput"
-import OtpInput from "@/components/driver/OtpInput"
 import CustomButton from "@/components/ui/Button"
-import DriverNavBar from "@/components/driver/DriverNavBar"
-import AnimatedBackground from "@/components/ui/AnimatedBackground"
-import Image from "next/image"
+import Input from "@/components/ui/Input"
+import PasswordInput from "@/components/ui/PasswordInput"
+import { useAuth } from "@/contexts/AuthContext"
+import { showError, showSuccess } from "@/utils/toast"
+import AuthLayout from "@/components/driver/AuthLayout"
+import axios from "axios"
 
 interface FormData {
-  phone: string
-  otp: string
-  showOtp: boolean
+  email: string
+  password: string
 }
 
 interface FormErrors {
-  phone?: string
-  otp?: string
+  email?: string
+  password?: string
 }
 
 export default function DriverLogin() {
   const router = useRouter()
+  const {
+    login,
+    isAuthenticated,
+    isLoading,
+    isProfileComplete,
+    hasAdharCard,
+    hasRcBook,
+    hasDrivingLicense,
+  } = useAuth()
+
   const [formData, setFormData] = useState<FormData>({
-    phone: "",
-    otp: "",
-    showOtp: false,
+    email: "",
+    password: "",
   })
   const [errors, setErrors] = useState<FormErrors>({})
+  const [isSubmitting, setIsSubmitting] = useState(false)
 
-  const handlePhoneSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    if (formData.phone.length !== 10) {
-      setErrors({ phone: "Please enter a valid 10-digit phone number" })
-      return
+  useEffect(() => {
+    if (isAuthenticated && !isLoading) {
+      router.push("/driver/profile")
     }
-    // Will implement otp login here in next commit
-    setFormData((prev) => ({ ...prev, showOtp: true }))
-    setErrors({})
+  }, [isAuthenticated, isLoading, router])
+
+  const handleInputChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) => {
+    const { name, value } = e.target
+    setFormData((prev) => ({ ...prev, [name]: value }))
+    setErrors((prev) => ({ ...prev, [name]: undefined }))
   }
 
-  const handleOtpSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    if (formData.otp.length !== 6) {
-      setErrors({ otp: "Please enter a valid 6-digit OTP" })
-      return
+  const validateForm = () => {
+    const newErrors: FormErrors = {}
+
+    if (!formData.email) {
+      newErrors.email = "Email is required"
+    } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
+      newErrors.email = "Please enter a valid email address"
     }
-    // Will implement otp login here in next commit
-    router.push("/driver/dashboard")
+
+    if (!formData.password) {
+      newErrors.password = "Password is required"
+    }
+
+    setErrors(newErrors)
+    return Object.keys(newErrors).length === 0
   }
 
-  const handlePhoneChange = (value: string) => {
-    setFormData((prev) => ({ ...prev, phone: value }))
-    setErrors((prev) => ({ ...prev, phone: undefined }))
-  }
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
 
-  const handleOtpChange = (value: string) => {
-    setFormData((prev) => ({ ...prev, otp: value }))
-    setErrors((prev) => ({ ...prev, otp: undefined }))
-  }
+    if (validateForm()) {
+      try {
+        setIsSubmitting(true)
 
-  const handleChangePhone = () => {
-    setFormData((prev) => ({ ...prev, showOtp: false, otp: "" }))
-    setErrors({})
+        const profile = await login(formData.email, formData.password)
+
+        if (!profile.isEmailVerified) {
+          showSuccess("Login successful! Please verify your email.")
+          router.push(`/driver/verify-email?email=${formData.email}`)
+          return
+        }
+
+        if (!isProfileComplete) {
+          showSuccess(
+            "Login successful! Please complete your profile information"
+          )
+          router.push("/driver/profile/edit")
+        } else if (!hasAdharCard || !hasRcBook || !hasDrivingLicense) {
+          showSuccess("Login successful! Please upload your required documents")
+          router.push("/driver/documents")
+        } else {
+          showSuccess("Login successful!")
+          router.push("/driver/profile")
+        }
+      } catch (error) {
+        if (axios.isAxiosError(error)) {
+          showError(
+            error.response?.data?.message ||
+              "Invalid email or password. Please try again."
+          )
+        } else {
+          showError("An unexpected error occurred. Please try again later.")
+        }
+      } finally {
+        setIsSubmitting(false)
+      }
+    }
   }
 
   return (
-    <AnimatedBackground>
-      <DriverNavBar />
-      <div className="min-h-screen flex items-center justify-center px-4 pt-24">
-        <div className="max-w-6xl w-full mx-auto grid md:grid-cols-2 gap-8 items-center">
-          <div className="hidden md:block rounded-3xl relative h-[430px]">
-            <Image
-              src="/login-image.png"
-              alt="Driver Login"
-              fill
-              className="object-fill rounded-3xl"
-              priority
-            />
-          </div>
-          <div className="w-full max-w-md mx-auto">
-            <div className="bg-white p-8 rounded-xl shadow-sm">
-              <div className="text-center">
-                <h2 className="text-3xl font-bold text-secondary">
-                  Driver Login
-                </h2>
-                <p className="mt-2 text-secondary-hover">
-                  {formData.showOtp
-                    ? "Enter the OTP sent to your phone"
-                    : "Login with your phone number"}
-                </p>
-              </div>
+    <AuthLayout
+      title="Driver Login"
+      subtitle="Login with your email and password"
+      loading={isLoading}
+    >
+      <form onSubmit={handleSubmit} className="mt-8 space-y-6">
+        <Input
+          label="Email"
+          type="email"
+          name="email"
+          value={formData.email}
+          onChange={handleInputChange}
+          error={errors.email}
+        />
 
-              {!formData.showOtp ? (
-                <form onSubmit={handlePhoneSubmit} className="mt-8 space-y-6">
-                  <PhoneInput
-                    value={formData.phone}
-                    onChange={handlePhoneChange}
-                    error={errors.phone}
-                  />
-                  <CustomButton className="w-full">Send OTP</CustomButton>
-                </form>
-              ) : (
-                <form onSubmit={handleOtpSubmit} className="mt-8 space-y-6">
-                  <OtpInput
-                    value={formData.otp}
-                    onChange={handleOtpChange}
-                    error={errors.otp}
-                  />
-                  <CustomButton className="w-full">Verify OTP</CustomButton>
-                  <button
-                    type="button"
-                    onClick={handleChangePhone}
-                    className="text-secondary-hover hover:text-secondary text-sm"
-                  >
-                    Change Phone Number
-                  </button>
-                </form>
-              )}
+        <PasswordInput
+          label="Password"
+          name="password"
+          value={formData.password}
+          onChange={handleInputChange}
+          error={errors.password}
+        />
 
-              <div className="text-center mt-4">
-                <p className="text-secondary-hover">
-                  Don't have an account?{" "}
-                  <Link
-                    href="/driver/register"
-                    className="text-secondary hover:text-secondary-hover font-medium"
-                  >
-                    Register here
-                  </Link>
-                </p>
-              </div>
-            </div>
-          </div>
+        <div className="flex justify-end">
+          <Link
+            href="/driver/forgot-password"
+            className="text-secondary hover:text-secondary-hover text-sm"
+          >
+            Forgot password?
+          </Link>
         </div>
+
+        <CustomButton className="w-full">
+          {isSubmitting ? "Logging in..." : "Login"}
+        </CustomButton>
+      </form>
+
+      <div className="text-center mt-4">
+        <p className="text-secondary-hover">
+          Don&apos;t have an account?{" "}
+          <Link
+            href="/driver/register"
+            className="text-secondary hover:text-secondary-hover font-medium"
+          >
+            Register here
+          </Link>
+        </p>
       </div>
-    </AnimatedBackground>
+    </AuthLayout>
   )
 }

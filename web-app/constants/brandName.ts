@@ -1,1 +1,1 @@
-export const brandName = "Cab App"
+export const brandName = "Dela"

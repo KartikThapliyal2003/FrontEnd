@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from "react"
 import CustomButton from "@/components/ui/Button"
 import { Menu, X } from "lucide-react"
-import { brandName } from "@/constants/brandName"
 import Link from "next/link"
+import { brandName } from "@/constants/brandName"
 
 const navItems = [
   {
@@ -58,6 +58,14 @@ export default function NavBar() {
     >
       <div className="container-custom flex items-center justify-between">
         <div className="flex items-center">
+          {/* Replace with SVG logo*/}
+          {/* <Image
+            src="/logo.png"
+            alt="Dela"
+            width={100}
+            height={100}
+            className="h-10"
+          /> */}
           <Link href="/" className="text-2xl font-bold text-secondary">
             {brandName}
           </Link>

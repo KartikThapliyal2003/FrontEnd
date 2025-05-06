@@ -1,16 +1,11 @@
 import React, { useState, useEffect } from "react"
 import CustomButton from "@/components/ui/Button"
-import { Menu, X, Download, Home } from "lucide-react"
+import { Download } from "lucide-react"
 import { brandName } from "@/constants/brandName"
 import Link from "next/link"
 
 export default function DriverNavBar() {
-  const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
-
-  const toggleMenu = () => {
-    setIsMenuOpen(!isMenuOpen)
-  }
 
   useEffect(() => {
     const handleScroll = () => {
