@@ -11,7 +11,6 @@ import Image from "next/image"
 import api from "@/utils/api"
 import { showError, showSuccess } from "@/utils/toast"
 import { AUTH } from "@/constants/endpoints"
-import AuthLayout from "@/components/driver/AuthLayout"
 import axios from "axios"
 
 function VerifyEmailContent() {
