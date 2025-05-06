@@ -14,6 +14,7 @@ import DriverPageLayout from "@/components/driver/DriverPageLayout"
 import ContentCard from "@/components/driver/ContentCard"
 import AvatarUpload from "@/components/driver/AvatarUpload"
 import { ArrowLeft } from "lucide-react"
+import { AUTH } from "@/constants/endpoints"
 import axios from "axios"
 
 interface ProfileData {
@@ -117,7 +118,7 @@ function EditProfile() {
         formDataObj.append("avatar", avatar)
 
         try {
-          await api.post("/auth/upload-avatar", formDataObj, {
+          await api.post(AUTH.UPLOAD_AVATAR, formDataObj, {
             headers: {
               "Content-Type": "multipart/form-data",
             },

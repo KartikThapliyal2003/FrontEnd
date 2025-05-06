@@ -9,6 +9,7 @@ import api from "@/utils/api"
 import { showError, showSuccess } from "@/utils/toast"
 import { CheckCircle } from "lucide-react"
 import AuthLayout from "@/components/driver/AuthLayout"
+import { AUTH } from "@/constants/endpoints"
 import axios from "axios"
 export default function ForgotPassword() {
   const router = useRouter()
@@ -44,7 +45,7 @@ export default function ForgotPassword() {
     try {
       setIsSubmitting(true)
 
-      await api.post("/auth/forgot-password", { email })
+      await api.post(AUTH.FORGOT_PASSWORD, { email })
 
       setIsEmailSent(true)
       showSuccess("Password reset instructions sent to your email")

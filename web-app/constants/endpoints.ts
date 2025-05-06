@@ -1,13 +1,13 @@
 export const AUTH = {
-  SIGNIN: "/auth/signin",
-  SIGNUP: "/auth/signup",
-  PROFILE: "/auth/profile",
-  VERIFY_EMAIL: "/auth/verify-email",
-  RESEND_OTP: "/auth/resend-otp",
-  UPLOAD_DOCUMENTS: "/auth/upload-documents",
-  UPLOAD_AVATAR: "/auth/upload-avatar",
-  FORGOT_PASSWORD: "/auth/forgot-password",
-  RESET_PASSWORD: "/auth/reset-password",
+  SIGNIN: "/auth/drivers/signin",
+  SIGNUP: "/auth/drivers/signup",
+  PROFILE: "/auth/drivers/profile",
+  VERIFY_EMAIL: "/auth/drivers/verify-email",
+  RESEND_OTP: "/auth/drivers/resend-verification",
+  UPLOAD_DOCUMENTS: "/auth/drivers/upload-documents",
+  UPLOAD_AVATAR: "/auth/drivers/upload-avatar",
+  FORGOT_PASSWORD: "/auth/drivers/forgot-password",
+  RESET_PASSWORD: "/auth/drivers/reset-password",
 }
 
 export const DRIVER = {

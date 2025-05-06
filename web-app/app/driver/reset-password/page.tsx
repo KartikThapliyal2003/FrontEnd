@@ -11,6 +11,7 @@ import ContentCard from "@/components/driver/ContentCard"
 import PasswordInput from "@/components/ui/PasswordInput"
 import { AlertCircle, CheckCircle } from "lucide-react"
 import Image from "next/image"
+import { AUTH } from "@/constants/endpoints"
 import axios from "axios"
 
 function ResetPasswordForm() {
@@ -85,7 +86,7 @@ function ResetPasswordForm() {
     try {
       setIsSubmitting(true)
 
-      await api.post("/auth/reset-password", {
+      await api.post(AUTH.RESET_PASSWORD, {
         token,
         password: formData.password,
       })

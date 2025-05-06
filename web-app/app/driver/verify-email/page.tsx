@@ -10,6 +10,8 @@ import AnimatedBackground from "@/components/ui/AnimatedBackground"
 import Image from "next/image"
 import api from "@/utils/api"
 import { showError, showSuccess } from "@/utils/toast"
+import { AUTH } from "@/constants/endpoints"
+import AuthLayout from "@/components/driver/AuthLayout"
 import axios from "axios"
 
 function VerifyEmailContent() {
@@ -58,7 +60,7 @@ function VerifyEmailContent() {
     try {
       setIsSubmitting(true)
 
-      const response = await api.post("/auth/verify-email", {
+      const response = await api.post(AUTH.VERIFY_EMAIL, {
         email,
         otp,
       })
@@ -91,7 +93,7 @@ function VerifyEmailContent() {
       setCanResend(false)
       setRemainingTime(60)
 
-      await api.post(`/auth/resend-verification/${email}`)
+      await api.post(`${AUTH.RESEND_OTP}/${email}`)
 
       showSuccess("Verification code resent. Please check your email.")
     } catch (error) {

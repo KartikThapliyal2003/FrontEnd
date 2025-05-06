@@ -10,6 +10,7 @@ import withAuth from "@/utils/withAuth"
 import DriverPageLayout from "@/components/driver/DriverPageLayout"
 import ContentCard from "@/components/driver/ContentCard"
 import DocumentUploadItem from "@/components/driver/DocumentUploadItem"
+import { AUTH } from "@/constants/endpoints"
 import axios from "axios"
 
 function DocumentsUpload() {
@@ -42,7 +43,7 @@ function DocumentsUpload() {
       formData.append("rcBook", files.rcBook)
       formData.append("drivingLicense", files.drivingLicense)
 
-      await api.post("/auth/upload-documents", formData, {
+      await api.post(AUTH.UPLOAD_DOCUMENTS, formData, {
         headers: {
           "Content-Type": "multipart/form-data",
         },

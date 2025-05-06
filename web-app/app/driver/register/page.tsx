@@ -9,6 +9,7 @@ import api from "@/utils/api"
 import { showSuccess, showError } from "@/utils/toast"
 import AuthLayout from "@/components/driver/AuthLayout"
 import PasswordInput from "@/components/ui/PasswordInput"
+import { AUTH } from "@/constants/endpoints"
 import axios from "axios"
 
 interface FormData {
@@ -87,7 +88,7 @@ export default function DriverRegister() {
       try {
         setIsSubmitting(true)
 
-        const response = await api.post(`/auth/signup`, {
+        const response = await api.post(AUTH.SIGNUP, {
           name: formData.name,
           email: formData.email,
           password: formData.password,
