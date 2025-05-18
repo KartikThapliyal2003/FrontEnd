@@ -2,8 +2,8 @@ import React from "react"
 
 export default function AnimatedPageContainer({ children }) {
   return (
-    <div className="relative pt-20 min-h-screen w-full bg-white overflow-hidden">
-      <div className="absolute inset-0">
+    <div className="relative pt-20 min-h-screen w-full bg-primary overflow-hidden">
+      {/* <div className="absolute inset-0">
         <div className="absolute inset-0 bg-gradient-to-r from-[var(--color-beam-1)]/5 via-[var(--color-beam-2)]/5 to-[var(--color-beam-3)]/5" />
       </div>
 
@@ -20,7 +20,7 @@ export default function AnimatedPageContainer({ children }) {
 
       <div className="absolute inset-0 animate-move-beam">
         <div className="absolute inset-0 bg-gradient-to-b from-[var(--color-beam-3)]/10 to-transparent w-full h-1/3 transform -skew-y-12" />
-      </div>
+      </div> */}
 
       <div className="relative z-10 max-w-[100vw]">{children}</div>
     </div>

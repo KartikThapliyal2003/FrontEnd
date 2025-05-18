@@ -6,63 +6,50 @@ import Link from "next/link"
 import CustomButton from "@/components/ui/Button"
 import Input from "@/components/ui/Input"
 import PhoneInput from "@/components/driver/PhoneInput"
-import api from "@/utils/api"
 import { showError, showSuccess } from "@/utils/toast"
-import withAuth from "@/utils/withAuth"
-import { useAuth } from "@/contexts/AuthContext"
 import DriverPageLayout from "@/components/driver/DriverPageLayout"
 import ContentCard from "@/components/driver/ContentCard"
 import AvatarUpload from "@/components/driver/AvatarUpload"
-import { ArrowLeft } from "lucide-react"
+import { ArrowLeft, Car } from "lucide-react"
 import { AUTH } from "@/constants/endpoints"
 import axios from "axios"
+import { useAuthContext } from "@/context/AuthProvider"
+import useAxiosPrivate from "@/hooks/useAxiosPrivate"
+import { updateProfile } from "@/lib/authFunctions"
 
 interface ProfileData {
   name: string
   phone: string | null
   address: string | null
-  vehicleNumber: string | null
-  vehicleModel: string | null
-  vehicleYear: string | null
-  avatarUrl: string | null
 }
 
 interface ProfileErrors {
   name?: string
   phone?: string
   address?: string
-  vehicleNumber?: string
-  vehicleModel?: string
-  vehicleYear?: string
   avatar?: string
 }
 
 function EditProfile() {
   const router = useRouter()
-  const { user, isLoading, updateProfile } = useAuth()
+  const { user, fetchUser } = useAuthContext()
   const [formData, setFormData] = useState<ProfileData>({
     name: "",
     phone: "",
     address: "",
-    vehicleNumber: "",
-    vehicleModel: "",
-    vehicleYear: "",
-    avatarUrl: null,
   })
   const [errors, setErrors] = useState<ProfileErrors>({})
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [avatar, setAvatar] = useState<File | null>(null)
 
+  const privateApi = useAxiosPrivate()
+
   useEffect(() => {
-    if (user) {
+    if (user?.user) {
       setFormData({
-        name: user.name || "",
-        phone: user.phone || "",
-        address: user.address || "",
-        vehicleNumber: user.vehicleNumber || "",
-        vehicleModel: user.vehicleModel || "",
-        vehicleYear: user.vehicleYear || "",
-        avatarUrl: user.avatarUrl || null,
+        name: user.user.name || "",
+        phone: user.user.phone || "",
+        address: user.address,
       })
     }
   }, [user])
@@ -108,9 +95,6 @@ function EditProfile() {
         name: formData.name,
         phone: formData.phone || null,
         address: formData.address || null,
-        vehicleNumber: formData.vehicleNumber || null,
-        vehicleModel: formData.vehicleModel || null,
-        vehicleYear: formData.vehicleYear || null,
       })
 
       if (avatar) {
@@ -118,7 +102,7 @@ function EditProfile() {
         formDataObj.append("avatar", avatar)
 
         try {
-          await api.post(AUTH.UPLOAD_AVATAR, formDataObj, {
+          await privateApi.post(AUTH.UPLOAD_PROFILE_PICTURE, formDataObj, {
             headers: {
               "Content-Type": "multipart/form-data",
             },
@@ -137,7 +121,7 @@ function EditProfile() {
       if (axios.isAxiosError(error)) {
         if (error.response?.status === 401) {
           showError("Session expired. Please log in again.")
-          localStorage.removeItem("driverToken")
+          localStorage.removeItem("access_token")
           router.push("/driver/login")
         } else if (error.response?.status === 403) {
           showError("Email verification required to update profile.")
@@ -149,6 +133,8 @@ function EditProfile() {
       }
     } finally {
       setIsSubmitting(false)
+      console.log("fetchUser function:", fetchUser)
+      await fetchUser()
     }
   }
 
@@ -165,7 +151,7 @@ function EditProfile() {
   )
 
   return (
-    <DriverPageLayout loading={isLoading}>
+    <DriverPageLayout loading={false}>
       <ContentCard
         title="Edit Profile"
         subtitle="Update your personal information"
@@ -174,7 +160,8 @@ function EditProfile() {
         <form onSubmit={handleSubmit} className="space-y-6">
           <AvatarUpload
             name={formData.name}
-            avatarUrl={formData.avatarUrl}
+            // avatarUrl={formData.avatarUrl}
+            avatarUrl={null}
             onChange={handleAvatarChange}
             error={errors.avatar}
           />
@@ -205,40 +192,6 @@ function EditProfile() {
               rows={6}
               placeholder="Enter your complete address"
             />
-
-            <div className="space-y-6">
-              <Input
-                label="Vehicle Number"
-                name="vehicleNumber"
-                value={formData.vehicleNumber || ""}
-                onChange={handleInputChange}
-                error={errors.vehicleNumber}
-                placeholder="e.g., MH01AB1234"
-              />
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <Input
-                  label="Vehicle Model"
-                  name="vehicleModel"
-                  value={formData.vehicleModel || ""}
-                  onChange={handleInputChange}
-                  error={errors.vehicleModel}
-                  placeholder="e.g., Honda City, Maruti Swift"
-                />
-
-                <Input
-                  label="Vehicle Year"
-                  name="vehicleYear"
-                  type="number"
-                  value={formData.vehicleYear || ""}
-                  onChange={handleInputChange}
-                  error={errors.vehicleYear}
-                  placeholder="e.g., 2020"
-                  min="1990"
-                  max={new Date().getFullYear()}
-                />
-              </div>
-            </div>
           </div>
 
           <div className="flex justify-end mt-8">
@@ -247,15 +200,26 @@ function EditProfile() {
             </CustomButton>
           </div>
         </form>
+
+        <div className="mt-8 pt-8 border-t">
+          <h3 className="text-lg font-semibold mb-4">Vehicle Management</h3>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <Link href="/driver/profile/edit-vehicle">
+              <div className="p-4 border rounded-lg bg-gray-50 flex items-center hover:bg-gray-100 transition-colors cursor-pointer">
+                <Car size={24} className="text-secondary mr-3" />
+                <div>
+                  <h4 className="font-medium">Manage Vehicles</h4>
+                  <p className="text-sm text-gray-600">
+                    Add, edit, or remove your vehicles
+                  </p>
+                </div>
+              </div>
+            </Link>
+          </div>
+        </div>
       </ContentCard>
     </DriverPageLayout>
   )
 }
 
-const ProtectedEditProfile = withAuth(EditProfile, {
-  requiredVerification: true,
-  requiredCompletion: false,
-  requiredDocuments: false,
-})
-
-export default ProtectedEditProfile
+export default EditProfile

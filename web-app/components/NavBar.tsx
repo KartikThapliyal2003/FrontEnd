@@ -3,15 +3,12 @@ import CustomButton from "@/components/ui/Button"
 import { Menu, X } from "lucide-react"
 import Link from "next/link"
 import { brandName } from "@/constants/brandName"
+import Image from "next/image"
 
 const navItems = [
   {
-    label: "Features",
-    href: "#features",
-  },
-  {
-    label: "Drive",
-    href: "/driver/register",
+    label: "Become a driver",
+    href: "/driver/login",
   },
 ]
 
@@ -57,16 +54,15 @@ export default function NavBar() {
       }`}
     >
       <div className="container-custom flex items-center justify-between">
-        <div className="flex items-center">
-          {/* Replace with SVG logo*/}
-          {/* <Image
-            src="/logo.png"
+        <div className="flex items-center gap-2 justify-center">
+          <Image
+            src="/dela-logo.png"
             alt="Dela"
             width={100}
             height={100}
-            className="h-10"
-          /> */}
-          <Link href="/" className="text-2xl font-bold text-secondary">
+            className="h-10 w-10 rounded-lg"
+          />
+          <Link href="/" className="text-4xl font-bold text-secondary">
             {brandName}
           </Link>
         </div>
@@ -74,14 +70,14 @@ export default function NavBar() {
         {/* Desktop Navigation */}
         <div className="hidden md:flex items-center space-x-8">
           {navItems.map((item) => (
-            <a
+            <Link
               key={item.label}
               href={item.href}
               onClick={(e) => handleScroll(e, item.href)}
               className="text-secondary-hover font-medium hover:text-cab-teal transition-colors"
             >
               {item.label}
-            </a>
+            </Link>
           ))}
           <CustomButton variant="secondary" className="font-medium">
             Download App

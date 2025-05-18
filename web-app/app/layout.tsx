@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import { Montserrat } from "next/font/google"
 import "./globals.css"
 import ToastProvider from "@/components/ui/ToastProvider"
-import { AuthProvider } from "@/contexts/AuthContext"
+import { AuthProvider } from "@/context/AuthProvider"
 
 const montserrat = Montserrat({
   subsets: ["latin"],
@@ -21,7 +21,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${montserrat.variable} antialiased`}>
+      <body
+        className={`${montserrat.variable} antialiased`}
+        suppressHydrationWarning
+      >
         <AuthProvider>
           <ToastProvider />
           {children}

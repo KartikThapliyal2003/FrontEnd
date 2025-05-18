@@ -1,13 +1,13 @@
 export const AUTH = {
-  SIGNIN: "/auth/drivers/signin",
-  SIGNUP: "/auth/drivers/signup",
-  PROFILE: "/auth/drivers/profile",
-  VERIFY_EMAIL: "/auth/drivers/verify-email",
-  RESEND_OTP: "/auth/drivers/resend-verification",
-  UPLOAD_DOCUMENTS: "/auth/drivers/upload-documents",
-  UPLOAD_AVATAR: "/auth/drivers/upload-avatar",
-  FORGOT_PASSWORD: "/auth/drivers/forgot-password",
-  RESET_PASSWORD: "/auth/drivers/reset-password",
+  SEND_OTP: "/auth/send-otp",
+  VERIFY_OTP: "/auth/verify-otp",
+  LOGOUT: "/auth/logout",
+  REFRESH_TOKEN: "/auth/refresh",
+  PROFILE: "/auth/profile",
+  UPDATE_PROFILE: "/auth/profile",
+  UPLOAD_PROFILE_PICTURE: "/auth/profile/picture",
+  DRIVER_PROFILE: "/auth/driver-profile",
+  UPLOAD_DRIVER_DOCUMENT: "/auth/driver/documents",
 }
 
 export const DRIVER = {
@@ -15,6 +15,7 @@ export const DRIVER = {
   CURRENT_RIDE: "/driver/current-ride",
   RIDE_HISTORY: "/driver/ride-history",
   EARNINGS: "/driver/earnings",
+  VEHICLES: "/drivers/vehicles",
 }
 
 export const USER = {

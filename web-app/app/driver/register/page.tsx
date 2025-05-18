@@ -1,48 +1,37 @@
 "use client"
 
-import React, { useState, useEffect } from "react"
-import { useRouter } from "next/navigation"
+import React, { useState } from "react"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 import CustomButton from "@/components/ui/Button"
 import Input from "@/components/ui/Input"
-import api from "@/utils/api"
-import { showSuccess, showError } from "@/utils/toast"
+import { showError, showSuccess } from "@/utils/toast"
 import AuthLayout from "@/components/driver/AuthLayout"
-import PasswordInput from "@/components/ui/PasswordInput"
-import { AUTH } from "@/constants/endpoints"
-import axios from "axios"
+import PhoneAuth from "@/components/driver/PhoneAuth"
+import { updateProfile } from "@/lib/authFunctions"
 
-interface FormData {
+interface ProfileFormData {
   name: string
   email: string
-  password: string
-  confirmPassword: string
+  address: string
 }
 
-interface FormErrors {
+interface ProfileFormErrors {
   name?: string
   email?: string
-  password?: string
-  confirmPassword?: string
+  address?: string
 }
 
 export default function DriverRegister() {
   const router = useRouter()
-  const [formData, setFormData] = useState<FormData>({
+  const [isPhoneVerified, setIsPhoneVerified] = useState(false)
+  const [formData, setFormData] = useState<ProfileFormData>({
     name: "",
     email: "",
-    password: "",
-    confirmPassword: "",
+    address: "",
   })
-  const [errors, setErrors] = useState<FormErrors>({})
+  const [errors, setErrors] = useState<ProfileFormErrors>({})
   const [isSubmitting, setIsSubmitting] = useState(false)
-
-  useEffect(() => {
-    const token = localStorage.getItem("driverToken")
-    if (token) {
-      router.push("/driver/profile")
-    }
-  }, [router])
 
   const handleInputChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
@@ -53,7 +42,7 @@ export default function DriverRegister() {
   }
 
   const validateForm = () => {
-    const newErrors: FormErrors = {}
+    const newErrors: ProfileFormErrors = {}
 
     if (!formData.name) {
       newErrors.name = "Name is required"
@@ -65,16 +54,8 @@ export default function DriverRegister() {
       newErrors.email = "Please enter a valid email address"
     }
 
-    if (!formData.password) {
-      newErrors.password = "Password is required"
-    } else if (formData.password.length < 8) {
-      newErrors.password = "Password must be at least 8 characters"
-    }
-
-    if (!formData.confirmPassword) {
-      newErrors.confirmPassword = "Confirm password is required"
-    } else if (formData.password !== formData.confirmPassword) {
-      newErrors.confirmPassword = "Passwords do not match"
+    if (!formData.address) {
+      newErrors.address = "Address is required"
     }
 
     setErrors(newErrors)
@@ -88,38 +69,55 @@ export default function DriverRegister() {
       try {
         setIsSubmitting(true)
 
-        const response = await api.post(AUTH.SIGNUP, {
+        await updateProfile({
           name: formData.name,
           email: formData.email,
-          password: formData.password,
+          address: formData.address,
+          isDriver: true,
         })
 
-        const { access_token } = response.data
-
-        localStorage.setItem("driverToken", access_token)
-
-        showSuccess("Registration successful! Please verify your email.")
-
-        router.push(`/driver/verify-email?email=${formData.email}`)
-      } catch (error) {
-        if (axios.isAxiosError(error)) {
-          showError(
-            error.response?.data?.message ||
-              "Registration failed. Please try again."
-          )
-        } else {
-          showError("An unexpected error occurred. Please try again later.")
-        }
+        showSuccess("Registration completed successfully!")
+        router.push("/driver/documents")
+      } catch (error: any) {
+        showError(
+          error.response?.data?.message ||
+            "Failed to complete registration. Please try again."
+        )
       } finally {
         setIsSubmitting(false)
       }
     }
   }
 
+  if (!isPhoneVerified) {
+    return (
+      <div>
+        <PhoneAuth
+          title="Driver Registration"
+          subtitle="Create an account to get started"
+          isDriver={true}
+          onSuccess={() => setIsPhoneVerified(true)}
+        />
+
+        <div className="text-center mt-4">
+          <p className="text-secondary-hover">
+            Already have an account?{" "}
+            <Link
+              href="/driver/login"
+              className="text-secondary hover:text-secondary-hover font-medium"
+            >
+              Login here
+            </Link>
+          </p>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <AuthLayout
-      title="Driver Registration"
-      subtitle="Create an account to get started"
+      title="Complete Your Profile"
+      subtitle="Please provide your details to complete registration"
     >
       <form onSubmit={handleSubmit} className="space-y-6">
         <Input
@@ -139,43 +137,26 @@ export default function DriverRegister() {
           error={errors.email}
         />
 
-        <PasswordInput
-          label="Password"
-          name="password"
-          value={formData.password}
+        <Input
+          label="Address"
+          name="address"
+          value={formData.address}
           onChange={handleInputChange}
-          error={errors.password}
-        />
-
-        <PasswordInput
-          label="Confirm Password"
-          name="confirmPassword"
-          value={formData.confirmPassword}
-          onChange={handleInputChange}
-          error={errors.confirmPassword}
+          error={errors.address}
         />
 
         <p className="text-xs text-gray-600">
-          After registration, you&apos;ll need to verify your email and complete
-          your profile with additional information.
+          After completing your profile, you&apos;ll need to upload your
+          required documents (License, Insurance, Registration, and Aadhar
+          Card).
         </p>
 
-        <CustomButton className="w-full">
-          {isSubmitting ? "Creating Account..." : "Create Account"}
+        <CustomButton className="w-full" disabled={isSubmitting}>
+          {isSubmitting
+            ? "Completing Registration..."
+            : "Complete Registration"}
         </CustomButton>
       </form>
-
-      <div className="text-center mt-4">
-        <p className="text-secondary-hover">
-          Already have an account?{" "}
-          <Link
-            href="/driver/login"
-            className="text-secondary hover:text-secondary-hover font-medium"
-          >
-            Login here
-          </Link>
-        </p>
-      </div>
     </AuthLayout>
   )
 }
