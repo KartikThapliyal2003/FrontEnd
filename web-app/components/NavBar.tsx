@@ -5,6 +5,10 @@ import Link from "next/link"
 import { brandName } from "@/constants/brandName"
 import Image from "next/image"
 
+interface NavBarProps {
+  showBecomeDriver?: boolean
+}
+
 const navItems = [
   {
     label: "Become a driver",
@@ -12,7 +16,7 @@ const navItems = [
   },
 ]
 
-export default function NavBar() {
+export default function NavBar({ showBecomeDriver = false }: NavBarProps) {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
 
@@ -54,31 +58,32 @@ export default function NavBar() {
       }`}
     >
       <div className="container-custom flex items-center justify-between">
-        <div className="flex items-center gap-2 justify-center">
-          <Image
-            src="/dela-logo.png"
-            alt="Dela"
-            width={100}
-            height={100}
-            className="h-10 w-10 rounded-lg"
-          />
-          <Link href="/" className="text-4xl font-bold text-secondary">
+        <Link href="/" className="text-4xl font-bold text-secondary">
+          <div className="flex items-center gap-2 justify-center">
+            <Image
+              src="/dela-logo.png"
+              alt="Dela"
+              width={100}
+              height={100}
+              className="h-10 w-10 rounded-lg"
+            />
             {brandName}
-          </Link>
-        </div>
+          </div>
+        </Link>
 
         {/* Desktop Navigation */}
         <div className="hidden md:flex items-center space-x-8">
-          {navItems.map((item) => (
-            <Link
-              key={item.label}
-              href={item.href}
-              onClick={(e) => handleScroll(e, item.href)}
-              className="text-secondary-hover font-medium hover:text-cab-teal transition-colors"
-            >
-              {item.label}
-            </Link>
-          ))}
+          {showBecomeDriver &&
+            navItems.map((item) => (
+              <Link
+                key={item.label}
+                href={item.href}
+                onClick={(e) => handleScroll(e, item.href)}
+                className="text-secondary-hover font-medium hover:text-cab-teal transition-colors"
+              >
+                {item.label}
+              </Link>
+            ))}
           <CustomButton variant="secondary" className="font-medium">
             Download App
           </CustomButton>
@@ -99,16 +104,17 @@ export default function NavBar() {
       {isMenuOpen && (
         <div className="md:hidden px-3 bg-primary absolute top-full left-0 right-0 shadow-md">
           <div className="container-custom py-4 flex flex-col space-y-4">
-            {navItems.map((item) => (
-              <a
-                key={item.label}
-                href={item.href}
-                onClick={(e) => handleScroll(e, item.href)}
-                className="text-secondary-hover hover:text-cab-teal transition-colors py-2"
-              >
-                {item.label}
-              </a>
-            ))}
+            {showBecomeDriver &&
+              navItems.map((item) => (
+                <a
+                  key={item.label}
+                  href={item.href}
+                  onClick={(e) => handleScroll(e, item.href)}
+                  className="text-secondary-hover hover:text-cab-teal transition-colors py-2"
+                >
+                  {item.label}
+                </a>
+              ))}
             <CustomButton className="bg-secondary hover:bg-secondary-hover text-secondary-text w-full">
               Download App
             </CustomButton>

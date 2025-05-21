@@ -20,7 +20,7 @@ const heroItems = [
 
 export default function Hero() {
   return (
-    <div className="flex flex-col md:flex-row justify-between items-center max-w-7xl mx-auto px-4 py-8 lg:py-12 gap-8">
+    <div className="flex flex-col md:flex-row justify-between items-center max-w-7xl mx-auto px-4 py-8 lg:py-12 gap-8 h-full">
       <div className="flex-1 space-y-4 lg:space-y-6 w-full lg:max-w-xl">
         <h1 className="text-4xl lg:text-5xl font-bold leading-tight text-secondary">
           Ride with us,

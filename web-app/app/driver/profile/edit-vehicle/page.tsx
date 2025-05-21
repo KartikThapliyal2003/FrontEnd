@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useState, useEffect } from "react"
+import React, { useState, useEffect, useCallback, Suspense } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
 import Link from "next/link"
 import CustomButton from "@/components/ui/Button"
@@ -47,7 +47,7 @@ const vehicleTypes = [
   { value: "cab_xl", label: "XL Cab" },
 ]
 
-function EditVehicle() {
+function EditVehicleContent() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const vehicleId = searchParams?.get("id")
@@ -71,13 +71,7 @@ function EditVehicle() {
   const [isLoading, setIsLoading] = useState(true)
   const [vehicle, setVehicle] = useState<Vehicle | null>(null)
 
-  useEffect(() => {
-    if (vehicleId) {
-      loadVehicle()
-    }
-  }, [vehicleId])
-
-  const loadVehicle = async () => {
+  const loadVehicle = useCallback(async () => {
     try {
       const vehicles = await getVehicles()
       if (vehicles) {
@@ -101,7 +95,13 @@ function EditVehicle() {
     } finally {
       setIsLoading(false)
     }
-  }
+  }, [vehicleId, router])
+
+  useEffect(() => {
+    if (vehicleId) {
+      loadVehicle()
+    }
+  }, [vehicleId, loadVehicle])
 
   const handleInputChange = (
     e: React.ChangeEvent<
@@ -149,10 +149,8 @@ function EditVehicle() {
     try {
       setIsSubmitting(true)
 
-      // Create a properly typed update object
       const updateData: Partial<VehicleData> = {}
 
-      // Only include changed fields with proper type conversion
       if (formData.vehicleType !== vehicle.vehicleType) {
         updateData.vehicleType = formData.vehicleType
       }
@@ -162,7 +160,6 @@ function EditVehicle() {
       if (formData.make !== vehicle.make) {
         updateData.make = formData.make
       }
-      // Convert year to number before comparison and assignment
       const formYearNum = parseInt(formData.year, 10)
       if (!isNaN(formYearNum) && formYearNum !== vehicle.year) {
         updateData.year = formYearNum
@@ -170,18 +167,19 @@ function EditVehicle() {
 
       if (Object.keys(updateData).length > 0) {
         await updateVehicle(vehicleId!, updateData)
-        await fetchUser() // Refresh user data
+        await fetchUser()
         showSuccess("Vehicle updated successfully")
         router.push("/driver/profile")
       } else {
         showSuccess("No changes to update")
         router.push("/driver/profile")
       }
-    } catch (error: any) {
-      showError(
-        error.response?.data?.message ||
-          "Failed to update vehicle details. Please try again."
-      )
+    } catch (error) {
+      const errorMessage =
+        error instanceof Error
+          ? error.message
+          : "Failed to update vehicle details. Please try again."
+      showError(errorMessage)
     } finally {
       setIsSubmitting(false)
     }
@@ -298,4 +296,10 @@ function EditVehicle() {
   )
 }
 
-export default EditVehicle
+export default function EditVehiclePage() {
+  return (
+    <Suspense fallback={<LoadingSpinner />}>
+      <EditVehicleContent />
+    </Suspense>
+  )
+}

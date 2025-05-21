@@ -10,7 +10,7 @@ import AnimatedPageContainer from "@/components/ui/AnimatedPageContainer"
 export default function Home() {
   return (
     <div>
-      <NavBar />
+      <NavBar showBecomeDriver={true} />
       <AnimatedPageContainer>
         <Hero />
         <Features />

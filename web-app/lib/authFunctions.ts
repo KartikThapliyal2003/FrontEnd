@@ -1,5 +1,6 @@
 import api from "@/utils/api"
 import { AUTH, DRIVER } from "@/constants/endpoints"
+import axios from "axios"
 
 // No need for localStorage functions since we're using cookies and context
 export const signOut = async (): Promise<void> => {
@@ -22,18 +23,22 @@ export const getUserFromDB = async () => {
 
 // OTP specific functions
 export const sendOtp = async (phone: string): Promise<void> => {
-  await api.post(AUTH.SEND_OTP, { phone })
+  const fullPhone = phone.startsWith("+91") ? phone : `+91${phone}`
+  await api.post(AUTH.SEND_OTP, { phone: fullPhone })
 }
 
 export const verifyOtp = async (
   phone: string,
   otp: string,
-  isDriver: boolean = false
-): Promise<{ access_token: string }> => {
-  // The refresh token will be automatically set in HTTP-only cookie by the backend
-  const response = await api.post(AUTH.VERIFY_OTP, { phone, otp, isDriver })
-  const { access_token } = response.data
-  return { access_token }
+  isDriver: boolean
+): Promise<UserResponse> => {
+  const fullPhone = phone.startsWith("+91") ? phone : `+91${phone}`
+  const response = await api.post(AUTH.VERIFY_OTP, {
+    phone: fullPhone,
+    otp,
+    isDriver,
+  })
+  return response.data
 }
 
 // Refresh token function
@@ -48,7 +53,15 @@ export const refreshAccessToken = async (): Promise<string | null> => {
   }
 }
 
-export const updateProfile = async (profileData: any) => {
+export interface ProfileUpdateData {
+  name?: string
+  phone?: string | null
+  email?: string
+  address?: string | null
+  isDriver?: boolean
+}
+
+export const updateProfile = async (profileData: ProfileUpdateData) => {
   try {
     const response = await api.post(AUTH.UPDATE_PROFILE, {
       ...profileData,
@@ -57,7 +70,7 @@ export const updateProfile = async (profileData: any) => {
     return response.data
   } catch (error) {
     console.error("Error updating profile:", error)
-    return null
+    throw error
   }
 }
 
@@ -129,4 +142,28 @@ export const deleteVehicle = async (vehicleId: string) => {
     console.error("Error deleting vehicle:", error)
     throw error
   }
+}
+
+export interface UserResponse {
+  isNewUser: boolean
+  token?: string
+  userId?: string
+}
+
+export interface SignupData {
+  phone: string
+  name: string
+  email: string
+  address: string
+  profilePhoto?: File
+}
+
+export async function createAccount(data: SignupData): Promise<void> {
+  const fullPhone = data.phone.startsWith("+91")
+    ? data.phone
+    : `+91${data.phone}`
+  await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/auth/signup`, {
+    ...data,
+    phone: fullPhone,
+  })
 }
