@@ -3,25 +3,23 @@
 import React, { useState } from "react"
 import { useRouter } from "next/navigation"
 import CustomButton from "@/components/ui/Button"
-import api from "@/utils/api"
 import { showError, showSuccess } from "@/utils/toast"
-import { useAuth } from "@/contexts/AuthContext"
-import withAuth from "@/utils/withAuth"
 import DriverPageLayout from "@/components/driver/DriverPageLayout"
 import ContentCard from "@/components/driver/ContentCard"
 import DocumentUploadItem from "@/components/driver/DocumentUploadItem"
 import { AUTH } from "@/constants/endpoints"
 import axios from "axios"
+import useAxiosPrivate from "@/hooks/useAxiosPrivate"
 
 function DocumentsUpload() {
   const router = useRouter()
-  const { refreshUserData } = useAuth()
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [files, setFiles] = useState({
     adharCard: null as File | null,
     rcBook: null as File | null,
     drivingLicense: null as File | null,
   })
+  const privateApi = useAxiosPrivate()
 
   const handleFileChange = (type: keyof typeof files, file: File) => {
     setFiles((prev) => ({ ...prev, [type]: file }))
@@ -43,13 +41,12 @@ function DocumentsUpload() {
       formData.append("rcBook", files.rcBook)
       formData.append("drivingLicense", files.drivingLicense)
 
-      await api.post(AUTH.UPLOAD_DOCUMENTS, formData, {
+      await privateApi.post(AUTH.UPLOAD_DRIVER_DOCUMENT, formData, {
         headers: {
           "Content-Type": "multipart/form-data",
         },
       })
 
-      await refreshUserData()
       showSuccess("Documents uploaded successfully")
       router.push("/driver/profile")
     } catch (error) {
@@ -106,10 +103,4 @@ function DocumentsUpload() {
   )
 }
 
-const ProtectedDocumentsUpload = withAuth(DocumentsUpload, {
-  requiredVerification: true,
-  requiredCompletion: true,
-  requiredDocuments: false,
-})
-
-export default ProtectedDocumentsUpload
+export default DocumentsUpload

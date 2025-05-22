@@ -3,28 +3,30 @@
 import React from "react"
 import { LucideIcon } from "lucide-react"
 
-interface InfoItemProps {
+export interface InfoItemProps {
   label: string
-  value: string | null
+  value: string
   icon: LucideIcon
   fallback?: string
+  className?: string
 }
 
 export default function InfoItem({
   label,
   value,
   icon: Icon,
-  fallback = "Not provided",
+  fallback = "",
+  className = "",
 }: InfoItemProps) {
   return (
-    <div>
-      <h4 className="text-sm font-medium text-gray-500">{label}</h4>
-      <p className="mt-1 text-secondary flex items-start">
-        <Icon size={16} className="mr-2 mt-1 text-secondary flex-shrink-0" />
-        <span className={value ? "break-words" : "text-gray-400"}>
-          {value || fallback}
-        </span>
-      </p>
+    <div className="flex items-center gap-3">
+      <div className="p-2 bg-gray-50 rounded-lg">
+        <Icon className="w-5 h-5 text-gray-400" />
+      </div>
+      <div>
+        <p className="text-sm text-gray-500">{label}</p>
+        <p className={`font-medium ${className}`}>{value || fallback}</p>
+      </div>
     </div>
   )
 }

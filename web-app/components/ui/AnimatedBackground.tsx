@@ -6,8 +6,8 @@ export default function AnimatedBackground({
   children: React.ReactNode
 }) {
   return (
-    <div className="relative min-h-screen w-full bg-white overflow-hidden">
-      <div className="absolute inset-0">
+    <div className="relative min-h-screen w-full bg-primary overflow-hidden">
+      {/* <div className="absolute inset-0">
         <div className="absolute inset-0 bg-gradient-to-r from-[var(--color-beam-1)]/5 via-[var(--color-beam-2)]/5 to-[var(--color-beam-3)]/5" />
       </div>
 
@@ -24,7 +24,7 @@ export default function AnimatedBackground({
 
       <div className="absolute inset-0 animate-move-beam">
         <div className="absolute inset-0 bg-gradient-to-b from-[var(--color-beam-3)]/10 to-transparent w-full h-1/3 transform -skew-y-12" />
-      </div>
+      </div> */}
 
       <div className="relative z-10">{children}</div>
     </div>
