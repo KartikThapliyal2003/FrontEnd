@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "App",
-    "slug": "App",
+    "name": "Dela",
+    "slug": "dela",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "app",
+    "scheme": "dela",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "ios": {
