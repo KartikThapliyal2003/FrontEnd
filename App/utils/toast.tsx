@@ -6,24 +6,21 @@ export const toastConfig: ToastConfig = {
     <BaseToast
       {...props}
       style={{
-        backgroundColor: Colours.secondary,
+        backgroundColor: "#fff",
         maxWidth: "80%",
         borderLeftColor:
-          props.props.type === "success"
-            ? Colours.toastSuccess
-            : Colours.toastError,
+          props.props.type === "success" ? Colours.primary : "#ff4444",
       }}
       contentContainerStyle={{ paddingHorizontal: 15 }}
       text1Style={{
-        fontSize: 16,
-        fontWeight: "600",
-        color:
-          props.props.type === "success"
-            ? Colours.toastSuccess
-            : Colours.toastError,
+        fontSize: 15,
+        fontFamily: "Poppins-SemiBold",
+        color: Colours.textPrimary,
       }}
       text2Style={{
-        color: Colours.textPrimary,
+        fontSize: 14,
+        fontFamily: "Poppins-Regular",
+        color: Colours.textSecondary,
       }}
     />
   ),
@@ -37,6 +34,7 @@ const showToast = (type: "success" | "error", text1: string, text2: string) => {
     props: {
       type: type,
     },
+    visibilityTime: 3000,
   })
 }
 

@@ -3,6 +3,7 @@ import LocationBottomSheet from "./LocationBottomSheet"
 import LocationInput from "./LocationInput"
 import MapComponent from "./MapComponent"
 import PlaceItem from "./PlaceItem"
+import RideOptions from "./RideOptions"
 
 export {
   BackButton,
@@ -10,4 +11,5 @@ export {
   LocationInput,
   MapComponent,
   PlaceItem,
+  RideOptions,
 }

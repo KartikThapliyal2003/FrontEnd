@@ -1,16 +1,16 @@
-import { Colours } from "@/constants/colours"
-import { UserProvider } from "@/context/userContextProvider"
-import "@/styles/global.css"
-import { toastConfig } from "@/utils/toast"
-import { useFonts } from "expo-font"
-import { Stack } from "expo-router"
-import * as SplashScreen from "expo-splash-screen"
-import { StatusBar } from "expo-status-bar"
-import { useEffect } from "react"
-import "react-native-reanimated"
-import Toast from "react-native-toast-message"
+import { Colours } from "@/constants/colours";
+import { UserProvider } from "@/context/userContextProvider";
+import "@/styles/global.css";
+import { toastConfig } from "@/utils/toast";
+import { useFonts } from "expo-font";
+import { Stack } from "expo-router";
+import * as SplashScreen from "expo-splash-screen";
+import { StatusBar } from "expo-status-bar";
+import { useEffect } from "react";
+import "react-native-reanimated";
+import Toast from "react-native-toast-message";
 
-SplashScreen.preventAutoHideAsync()
+SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
   const [loaded, error] = useFonts({
@@ -23,16 +23,16 @@ export default function RootLayout() {
     "Poppins-Regular": require("../assets/fonts/Poppins-Regular.ttf"),
     "Poppins-SemiBold": require("../assets/fonts/Poppins-SemiBold.ttf"),
     "Poppins-Thin": require("../assets/fonts/Poppins-Thin.ttf"),
-  })
+  });
 
   useEffect(() => {
     if (loaded) {
-      SplashScreen.hideAsync()
+      SplashScreen.hideAsync();
     }
-  }, [loaded])
+  }, [loaded]);
 
   if (!loaded && !error) {
-    return null
+    return null;
   }
 
   return (
@@ -47,5 +47,5 @@ export default function RootLayout() {
       <StatusBar style="dark" backgroundColor={Colours.backgroundColor} />
       <Toast config={toastConfig} />
     </UserProvider>
-  )
+  );
 }

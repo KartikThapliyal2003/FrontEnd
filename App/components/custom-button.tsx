@@ -18,27 +18,25 @@ export default function CustomButton({
       <TouchableOpacity
         className={`min-h-14 flex-row gap-3 ${
           type === "primary"
-            ? "border-textPrimary bg-primary"
-            : "border-transparent bg-secondary"
-        }  border-2 justify-center items-center rounded-2xl p-3 hover:cursor-pointer ${tailwindClasses} ${
+            ? "border-textPrimary bg-primary border-2"
+            : "border-0 bg-transparent"
+        } justify-center items-center rounded-2xl p-3 hover:cursor-pointer ${tailwindClasses} ${
           isDisabled || isLoading ? "opacity-50 hover:cursor-default" : ""
         }`}
         onPress={onPressFunction}
         disabled={isDisabled || isLoading}
-        activeOpacity={0.5}
+        activeOpacity={type === "primary" ? 0.5 : 0.2}
       >
         {icon && (
           <AntDesign
             name={icon}
             size={24}
-            color={
-              type === "primary" ? Colours.textPrimary : Colours.textSecondary
-            }
+            color={type === "primary" ? Colours.textPrimary : Colours.primary}
           />
         )}
         <Text
           className={`${
-            type === "primary" ? "text-textPrimary" : "text-textSecondary"
+            type === "primary" ? "text-buttonText" : "text-primary"
           } font-pbold`}
         >
           {text}

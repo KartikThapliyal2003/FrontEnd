@@ -1,7 +1,7 @@
 import CustomButton from "@/components/custom-button"
 import PhoneInput from "@/components/phone-input"
 import { useUserContext } from "@/context/userContextProvider"
-import { sendOTP } from "@/lib/authFunctions"
+import { sendOTP } from "@/lib/auth"
 import { showErrorToast } from "@/utils/toast"
 import { router } from "expo-router"
 import React, { useEffect, useState } from "react"
@@ -39,7 +39,7 @@ export default function LoginScreen() {
         "Error",
         error.response?.data?.message || "Failed to send verification code"
       )
-      console.log(error)
+      console.error("Send OTP Error:", error)
     } finally {
       setIsLoading(false)
     }

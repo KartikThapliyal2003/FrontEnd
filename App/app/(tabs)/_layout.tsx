@@ -81,7 +81,7 @@ const TabsLayout = () => {
           tabBarIcon: ({ color, size }) => (
             <View>
               <Ionicons name="notifications" size={size} color={color} />
-              {/* Custom yellow dot badge */}
+              {/* Notification dot - Uncomment when notifications are implemented
               <View
                 style={{
                   position: "absolute",
@@ -93,6 +93,7 @@ const TabsLayout = () => {
                   height: 8,
                 }}
               />
+              */}
             </View>
           ),
         }}

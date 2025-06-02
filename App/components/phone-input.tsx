@@ -37,11 +37,11 @@ export default function PhoneInput({
     <View className="flex-col gap-1">
       <Text className="text-textSecondary mx-1 font-psemibold">{name}</Text>
       <View
-        className={`h-14 w-[85vw] flex-row items-center px-0 rounded-2xl bg-secondary ${
+        className={`h-14 w-[85vw] flex-row items-center px-0 rounded-2xl bg-inputBg ${
           errorText ? "border-red-400" : "border-transparent"
         } border-2 overflow-hidden`}
       >
-        <View className="h-full flex items-center justify-center px-4 bg-secondary/80 border-r border-gray-600/30">
+        <View className="h-full flex items-center justify-center px-4 bg-inputBg/80 border-r border-gray-600/30">
           <Text className="font-pbold text-textSecondary">{countryCode}</Text>
         </View>
         <TextInput

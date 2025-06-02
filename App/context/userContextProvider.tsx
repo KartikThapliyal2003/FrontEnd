@@ -1,5 +1,6 @@
-import { getLocalToken, getUserFromDB, signOut } from "@/lib/authFunctions"
+import { getUserProfile, isAuthenticated, logout } from "@/lib/auth"
 import { UserContextType, UserType } from "@/types/context-types"
+import { AxiosError } from "axios"
 import React, { createContext, useContext, useEffect, useState } from "react"
 
 type UserProviderPropType = {
@@ -19,39 +20,41 @@ export const useUserContext = () => {
 export const UserProvider = ({ children }: UserProviderPropType) => {
   const [user, setUser] = useState<UserType | undefined>(undefined)
   const [isLoading, setIsLoading] = useState(true)
-  const [token, setToken] = useState<string | null>(null)
+  const [isUserAuthenticated, setIsUserAuthenticated] = useState(false)
 
   // Fetch user data from the backend
   const fetchUser = async () => {
     try {
       setIsLoading(true)
+      const authStatus = await isAuthenticated()
+      setIsUserAuthenticated(authStatus)
 
-      // Get the current token (in case it was just updated)
-      const currentToken = await getLocalToken()
-      setToken(currentToken)
-
-      // If no token, we can't fetch user data
-      if (!currentToken) {
+      if (!authStatus) {
         setUser(undefined)
         return
       }
 
-      const response = await getUserFromDB()
+      const profile = await getUserProfile()
 
-      if (response) {
+      if (profile) {
         setUser({
-          id: response.id,
-          name: response.name || null,
-          email: response.email || null,
-          avatar: response.profile_picture || null,
-          phone: response.phone || null,
+          id: profile.userId,
+          name: profile.name || null,
+          email: profile.email || null,
+          avatar: profile.profilePicture || null,
+          phone: profile.phone || null,
         })
       } else {
         setUser(undefined)
       }
     } catch (error) {
-      console.error("Error fetching user:", error)
+      if (error instanceof AxiosError) {
+        console.error("Error fetching user:", error.response)
+      } else {
+        console.error("Error fetching user:", error)
+      }
       setUser(undefined)
+      setIsUserAuthenticated(false)
     } finally {
       setIsLoading(false)
     }
@@ -60,8 +63,8 @@ export const UserProvider = ({ children }: UserProviderPropType) => {
   const logoutUser = async () => {
     try {
       setIsLoading(true)
-      await signOut()
-      setToken(null)
+      await logout()
+      setIsUserAuthenticated(false)
       setUser(undefined)
     } catch (error) {
       console.error("Error logging out:", error)
@@ -70,15 +73,15 @@ export const UserProvider = ({ children }: UserProviderPropType) => {
     }
   }
 
-  // Check for a token and fetch user data on initial load
+  // Check authentication and fetch user data on initial load
   useEffect(() => {
     const initializeAuth = async () => {
       try {
         setIsLoading(true)
-        const storedToken = await getLocalToken()
-        setToken(storedToken)
+        const authStatus = await isAuthenticated()
+        setIsUserAuthenticated(authStatus)
 
-        if (storedToken) {
+        if (authStatus) {
           await fetchUser()
         }
       } catch (error) {
@@ -99,7 +102,7 @@ export const UserProvider = ({ children }: UserProviderPropType) => {
         isLoading,
         fetchUser,
         logoutUser,
-        isAuthenticated: !!token,
+        isAuthenticated: isUserAuthenticated,
       }}
     >
       {children}

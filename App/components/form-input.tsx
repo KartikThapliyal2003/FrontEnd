@@ -1,9 +1,8 @@
-import { View, Text, TextInput } from "react-native";
-import React, { useEffect, useRef, useState } from "react";
-import Entypo from "@expo/vector-icons/Entypo";
-import { FormInputType } from "@/types/component-types";
-import { KeyboardTypeOptions } from "react-native";
 import { Colours } from "@/constants/colours";
+import { FormInputType } from "@/types/component-types";
+import Entypo from "@expo/vector-icons/Entypo";
+import React, { useEffect, useRef, useState } from "react";
+import { KeyboardTypeOptions, Text, TextInput, View } from "react-native";
 
 export default function FormInput({
   name,
@@ -38,7 +37,7 @@ export default function FormInput({
     <View className="flex-col gap-1">
       <Text className="text-textSecondary mx-1 font-psemibold">{name}</Text>
       <View
-        className={`h-14 w-[85vw] flex-row items-center px-3 rounded-2xl bg-secondary ${
+        className={`h-14 w-full flex-row items-center px-3 rounded-2xl bg-inputBg ${
           errorText ? "border-red-400" : "border-transparent"
         } border-2`}
       >
@@ -59,7 +58,7 @@ export default function FormInput({
           <Entypo
             name={showPassword ? "eye-with-line" : "eye"}
             size={24}
-            color="white"
+            color={Colours.textSecondary}
             className="p-2 rounded-full active:bg-white/10 hover:cursor-pointer flex-shrink-0"
             onPress={() => setShowPassword(!showPassword)}
           />

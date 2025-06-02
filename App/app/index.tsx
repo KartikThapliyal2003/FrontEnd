@@ -1,21 +1,12 @@
 import CustomButton from "@/components/custom-button"
 import PhoneInput from "@/components/phone-input"
+import AuthLayout from "@/components/ui/AuthLayout"
 import { useUserContext } from "@/context/userContextProvider"
-import { sendOTP } from "@/lib/authFunctions"
+import { sendOTP } from "@/lib/auth"
 import { showErrorToast, showSuccessToast } from "@/utils/toast"
 import { router } from "expo-router"
 import { useEffect, useState } from "react"
-import {
-  Image,
-  Keyboard,
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  Text,
-  TouchableWithoutFeedback,
-  View,
-} from "react-native"
-import { SafeAreaView } from "react-native-safe-area-context"
+import { Image, Keyboard, Text, View } from "react-native"
 
 export default function Index() {
   const { isLoading: isLoadingUser, user } = useUserContext()
@@ -58,7 +49,7 @@ export default function Index() {
         error.message ||
         "Failed to send verification code"
       showErrorToast("Error", errorMessage)
-      console.log("OTP Send Error:", error)
+      console.log("OTP Send Error:", error.response?.data)
     } finally {
       setIsLoading(false)
     }
@@ -72,58 +63,42 @@ export default function Index() {
   }, [isLoadingUser, user])
 
   return (
-    <SafeAreaView style={{ flex: 1 }}>
-      <KeyboardAvoidingView
-        behavior={Platform.OS === "ios" ? "padding" : "height"}
-        style={{ flex: 1 }}
-      >
-        <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
-          <ScrollView
-            contentContainerStyle={{ flexGrow: 1 }}
-            keyboardShouldPersistTaps="handled"
-          >
-            <View
-              className={`flex-1 w-full flex gap-5 justify-center items-center bg-backgroundColor py-6`}
-            >
-              <View className="flex items-center justify-center mb-8">
-                <Image
-                  source={require("@/assets/images/dela-logo.png")}
-                  style={{ width: 100, height: 100 }}
-                  resizeMode="contain"
-                  className="rounded-xl"
-                />
-                <Text className="text-4xl font-pextrabold text-textSecondary mt-4">
-                  Dela
-                </Text>
-              </View>
+    <AuthLayout>
+      <View className="flex items-center justify-center mb-8">
+        <Image
+          source={require("@/assets/images/dela-logo.png")}
+          style={{ width: 100, height: 100 }}
+          resizeMode="contain"
+          className="rounded-xl"
+        />
+        <Text className="text-4xl font-pextrabold text-textSecondary mt-4">
+          Dela
+        </Text>
+      </View>
 
-              <Text className="text-lg font-pregular text-textSecondary w-[85vw] text-center mb-6">
-                Your reliable ride, just a tap away. Fast, safe & affordable.
-              </Text>
+      <Text className="text-lg font-pregular text-textSecondary w-[85vw] text-center mb-6">
+        Your reliable ride, just a tap away. Fast, safe & affordable.
+      </Text>
 
-              <PhoneInput
-                name="Phone Number"
-                placeholder="Enter your mobile number"
-                countryCode="+91"
-                value={phoneNumber}
-                onChangeFunction={setPhoneNumber}
-                errorText={errorText}
-                setErrorText={setErrorText}
-              />
+      <PhoneInput
+        name="Phone Number"
+        placeholder="Enter your mobile number"
+        countryCode="+91"
+        value={phoneNumber}
+        onChangeFunction={setPhoneNumber}
+        errorText={errorText}
+        setErrorText={setErrorText}
+      />
 
-              <CustomButton
-                isLoading={isLoading}
-                isDisabled={phoneNumber.length < 10}
-                text="Continue"
-                tailwindClasses="w-[85vw] mt-3"
-                onPressFunction={handleContinue}
-                type="primary"
-                icon={null}
-              />
-            </View>
-          </ScrollView>
-        </TouchableWithoutFeedback>
-      </KeyboardAvoidingView>
-    </SafeAreaView>
+      <CustomButton
+        isLoading={isLoading}
+        isDisabled={phoneNumber.length < 10}
+        text="Continue"
+        tailwindClasses="w-[85vw] mt-3"
+        onPressFunction={handleContinue}
+        type="primary"
+        icon={null}
+      />
+    </AuthLayout>
   )
 }

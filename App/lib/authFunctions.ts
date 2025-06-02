@@ -1,5 +1,5 @@
 import { AUTH } from "@/constants/endpoints"
-import api from "@/utils/api"
+import api from "@/lib/api"
 import AsyncStorage from "@react-native-async-storage/async-storage"
 
 // Get user profile
@@ -16,7 +16,7 @@ export const sendOTP = async (phone: string) => {
 
 // Verify OTP and get token
 export const verifyOTP = async (phone: string, otp: string) => {
-  const response = await api.post(AUTH.VERIFY, { phone, otp })
+  const response = await api.post(AUTH.VERIFY_OTP, { phone, otp })
 
   // Save JWT token if verification is successful
   if (response.data && response.data.access_token) {
@@ -32,7 +32,7 @@ export const updateUserProfile = async (profileData: {
   gender?: string
   email?: string
 }) => {
-  const response = await api.put(AUTH.UPDATE_PROFILE, profileData)
+  const response = await api.put(AUTH.PROFILE, profileData)
   return response.data
 }
 
@@ -52,7 +52,7 @@ export const uploadProfilePicture = async (imageUri: string) => {
     type,
   })
 
-  const response = await api.post(AUTH.UPLOAD_PROFILE_PICTURE, formData, {
+  const response = await api.post(AUTH.PROFILE_PICTURE, formData, {
     headers: {
       "Content-Type": "multipart/form-data",
     },
