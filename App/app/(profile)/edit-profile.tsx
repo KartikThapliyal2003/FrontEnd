@@ -48,7 +48,7 @@ export default function EditProfileScreen() {
         error.response?.data?.message ||
         error.message ||
         "Failed to update profile"
-      showErrorToast("Error", errorMessage)
+      showErrorToast("Update Failed", errorMessage)
       console.error("Edit Profile Error:", error)
     } finally {
       setIsLoading(false)
@@ -64,9 +64,9 @@ export default function EditProfileScreen() {
         </View>
         
         {/* Form */}
-        <View className="space-y-6">
+        <View className="gap-4">
           <FormInput
-            name="Name"
+            name="Name*"
             type="text"
             placeholder="Enter your name"
             value={name}
@@ -76,7 +76,7 @@ export default function EditProfileScreen() {
           />
 
           <FormInput
-            name="Email (Optional)"
+            name="Email"
             type="email"
             placeholder="Enter your email"
             value={email}

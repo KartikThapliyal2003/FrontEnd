@@ -74,14 +74,20 @@ export const updateUserProfile = async (data: {
 // Function to upload profile picture
 export const uploadProfilePicture = async (file: FormData) => {
   try {
+    console.log("Uploading profile picture with FormData:", file);
+    
     const response = await api.post(AUTH.PROFILE_PICTURE, file, {
       headers: {
         "Content-Type": "multipart/form-data",
+        "Accept": "application/json",
       },
-    })
-    return response.data
+    });
+    
+    console.log("Profile picture upload response:", response.data);
+    return response.data;
   } catch (error) {
-    throw error
+    console.error("Error uploading profile picture:", error);
+    throw error;
   }
 }
 

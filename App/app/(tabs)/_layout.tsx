@@ -40,7 +40,7 @@ const TabsLayout = () => {
         tabBarActiveTintColor: Colours.primary,
         tabBarInactiveTintColor: Colours.placeholder,
         tabBarStyle: {
-          backgroundColor: Colours.backgroundColor,
+          backgroundColor: Colours.cardBg,
           elevation: 5,
           shadowOpacity: 0.1,
           height: 60,

@@ -37,7 +37,7 @@ export default function ListItem({
     >
       {leftIcon && (
         <View
-          className="w-9 h-9 rounded-full justify-center items-center mr-4"
+          className="w-9 h-9 rounded-full justify-center items-center mx-4 my-2"
           style={{ backgroundColor: leftIconBgColor }}
         >
           <Ionicons name={leftIcon} size={20} color={leftIconColor} />

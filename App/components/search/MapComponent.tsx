@@ -1,9 +1,10 @@
+import { Ionicons } from "@expo/vector-icons";
 import React, { useEffect, useRef } from "react";
 import { Dimensions, StyleSheet, View } from "react-native";
 import MapView, { Marker, PROVIDER_GOOGLE, Polyline } from "react-native-maps";
 
 type MapComponentProps = {
-  region: {
+  region?: {
     latitude: number;
     longitude: number;
     latitudeDelta: number;
@@ -17,18 +18,32 @@ type MapComponentProps = {
     latitude: number;
     longitude: number;
   };
+  driverCoords?: {
+    latitude: number;
+    longitude: number;
+  };
   routeCoordinates?: Array<{
     latitude: number;
     longitude: number;
   }>;
+  driverRouteCoordinates?: Array<{
+    latitude: number;
+    longitude: number;
+  }>;
   bottomSheetHeight?: number;
+  showsUserLocation?: boolean;
+  followsUserLocation?: boolean;
 };
 const MapComponent = ({
   region,
   pickupCoords,
   destinationCoords,
+  driverCoords,
   routeCoordinates,
+  driverRouteCoordinates,
   bottomSheetHeight = 0,
+  showsUserLocation = true,
+  followsUserLocation = true,
 }: MapComponentProps) => {
   const mapRef = useRef<MapView>(null);
   
@@ -60,6 +75,17 @@ const MapComponent = ({
         },
         animated: true,
       });
+    } else if (driverCoords && pickupCoords && mapRef.current) {
+      // If driver and pickup are available, fit both
+      mapRef.current.fitToCoordinates([driverCoords, pickupCoords], {
+        edgePadding: {
+          top: 100,
+          right: 100,
+          bottom: 100 + (bottomSheetHeight || 200),
+          left: 100,
+        },
+        animated: true,
+      });
     } else if (pickupCoords && mapRef.current) {
       // If only pickup location is available, center on it with closer zoom
       mapRef.current.animateToRegion(
@@ -72,7 +98,7 @@ const MapComponent = ({
         1000
       );
     }
-  }, [pickupCoords, destinationCoords, bottomSheetHeight]);
+  }, [pickupCoords, destinationCoords, driverCoords, bottomSheetHeight]);
 
   return (
     <View style={styles.container}>
@@ -81,16 +107,15 @@ const MapComponent = ({
         provider={PROVIDER_GOOGLE}
         style={styles.map}
         region={region}
-        showsUserLocation={true}
+        showsUserLocation={showsUserLocation}
         showsMyLocationButton={false}
-        followsUserLocation={true}
+        followsUserLocation={followsUserLocation}
       >
         
         {pickupCoords && (
           <Marker coordinate={pickupCoords} anchor={{ x: 0, y: 0 }}>
             <View className="bg-black p-[6px] rounded-full">
-            <View className="bg-white p-[3px] rounded-full"/>
-              
+              <View className="bg-white p-[3px] rounded-full"/>
             </View>
           </Marker>
         )}
@@ -98,7 +123,15 @@ const MapComponent = ({
         {destinationCoords && (
           <Marker coordinate={destinationCoords} anchor={{ x: 0, y: 0 }}>
             <View className="bg-black p-[6px] ">
-            <View className="bg-white p-[3px] rounded-full"/>
+              <View className="bg-white p-[3px] rounded-full"/>
+            </View>
+          </Marker>
+        )}
+        
+        {driverCoords && (
+          <Marker coordinate={driverCoords}>
+            <View className="bg-primary p-2 rounded-full">
+              <Ionicons name="car-sport" size={20} color="white" />
             </View>
           </Marker>
         )}
@@ -106,6 +139,14 @@ const MapComponent = ({
         {routeCoordinates && routeCoordinates.length > 0 && (
           <Polyline
             coordinates={routeCoordinates}
+            strokeWidth={2}
+            strokeColor="#000"
+          />
+        )}
+        
+        {driverRouteCoordinates && driverRouteCoordinates.length > 0 && (
+          <Polyline
+            coordinates={driverRouteCoordinates}
             strokeWidth={2}
             strokeColor="#000"
           />

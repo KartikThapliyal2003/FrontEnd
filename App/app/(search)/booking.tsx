@@ -1,27 +1,28 @@
+import { MapComponent } from "@/components/search"
 import { Colours } from "@/constants/colours"
 import { decodePolyline, getRouteDetails } from "@/lib/mapFunctions"
 import { supabase } from "@/lib/supabase"
+import { showErrorToast, showInfoToast, showSuccessToast, showWarningToast } from "@/utils/toast"
 import { Ionicons } from "@expo/vector-icons"
 import BottomSheet, {
-  BottomSheetBackdrop,
-  BottomSheetView,
+    BottomSheetBackdrop,
+    BottomSheetView,
 } from "@gorhom/bottom-sheet"
 import { AxiosError } from "axios"
 import * as Linking from "expo-linking"
 import { useLocalSearchParams, useRouter } from "expo-router"
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import {
-  ActivityIndicator,
-  Alert,
-  Dimensions,
-  Image,
-  Platform,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
+    ActivityIndicator,
+    Alert,
+    Dimensions,
+    Image,
+    Platform,
+    Text,
+    TextInput,
+    TouchableOpacity,
+    View,
 } from "react-native"
-import MapView, { Marker, PROVIDER_GOOGLE, Polyline } from "react-native-maps"
 import { SafeAreaView } from "react-native-safe-area-context"
 
 // Updated cancellation reasons to match the image
@@ -46,11 +47,7 @@ const CANCELLATION_REASONS = [
     title: "Fare is too high",
     icon: "cash-outline",
   },
-  {
-    id: "schedule_later",
-    title: "Wanted to schedule for later",
-    icon: "calendar-outline",
-  },
+
   {
     id: "other",
     title: "Other",
@@ -201,6 +198,9 @@ export default function BookingScreen() {
   const [loadingProgress, setLoadingProgress] = useState(0)
   const [vehicleType, setVehicleType] = useState(params.vehicleType as string)
   const [isCancelling, setIsCancelling] = useState(false)
+  const [driverEta, setDriverEta] = useState<string | null>(null)
+  const [driverDistance, setDriverDistance] = useState<string | null>(null)
+  const [prevStatus, setPrevStatus] = useState<RideStatus | null>(null)
 
   // Define vehicle images mapping INSIDE the component
   const VEHICLE_IMAGES: { [key: string]: any } = {
@@ -535,18 +535,10 @@ export default function BookingScreen() {
 
       if (error) throw error
 
-      Alert.alert(
-        "Thank You!",
-        "Your rating has been submitted successfully.",
-        [
-          {
-            text: "OK",
-            onPress: () => router.back(),
-          },
-        ]
-      )
+      showSuccessToast("Thank You!", "Your rating has been submitted")
+      router.back()
     } catch (error) {
-      Alert.alert("Error", "Could not submit rating. Please try again.")
+      showErrorToast("Error", "Could not submit rating. Please try again.")
     }
   }
 
@@ -618,6 +610,12 @@ export default function BookingScreen() {
             console.log("Decoding polyline for route to pickup")
             const decodedPoints = decodePolyline(data.polyline)
             setRouteToPickup(decodedPoints)
+            
+            // Update ETA and distance information
+            if (data.duration && data.distance) {
+              setDriverEta(data.duration.text);
+              setDriverDistance(data.distance.text);
+            }
             
             // In accepted state, we don't want to show the destination route yet
             setRouteToDestination([])
@@ -694,6 +692,13 @@ export default function BookingScreen() {
         if (driverToPickupData) {
           const driverToPickupPoints = decodePolyline(driverToPickupData.polyline);
           setRouteToPickup(driverToPickupPoints);
+          
+          // Update ETA and distance information
+          if (driverToPickupData.duration && driverToPickupData.distance) {
+            setDriverEta(driverToPickupData.duration.text);
+            setDriverDistance(driverToPickupData.distance.text);
+          }
+          
           // Clear destination route in accepted state
           setRouteToDestination([]);
         }
@@ -749,7 +754,7 @@ export default function BookingScreen() {
 
   const handleConfirmCancel = async () => {
     if (!cancelReason) {
-      Alert.alert("Error", "Please select a reason for cancellation")
+      showErrorToast("Error", "Please select a reason for cancellation")
       return
     }
 
@@ -760,7 +765,7 @@ export default function BookingScreen() {
           cancelReason
 
     if (cancelReason === "other" && !otherReason) {
-      Alert.alert("Error", "Please specify the reason")
+      showErrorToast("Error", "Please specify the reason")
       return
     }
 
@@ -777,13 +782,14 @@ export default function BookingScreen() {
 
       if (error) throw error
 
+      showWarningToast("Ride Cancelled", "Your ride has been cancelled")
       handleCloseCancel()
       // Small delay to ensure modal closes smoothly before navigation
       setTimeout(() => {
         router.back()
       }, 100)
     } catch (error) {
-      Alert.alert("Error", "Could not cancel ride. Please try again.")
+      showErrorToast("Error", "Could not cancel ride. Please try again.")
     } finally {
       setIsCancelling(false)
     }
@@ -813,91 +819,52 @@ export default function BookingScreen() {
       if (data) {
         const decodedPoints = decodePolyline(data.polyline);
         setRouteToPickup(decodedPoints);
+        
+        // Update ETA and distance information
+        if (data.duration && data.distance) {
+          setDriverEta(data.duration.text);
+          setDriverDistance(data.distance.text);
+        }
       }
     } catch (error) {
       console.error("Error updating route to pickup:", error);
     }
   };
 
+  // Show status change notifications
+  useEffect(() => {
+    if (prevStatus && status !== prevStatus) {
+      switch (status) {
+        case "accepted":
+          showSuccessToast("Driver Found", `${driver?.name || 'Your driver'} is on the way`)
+          break
+        case "in_progress":
+          showInfoToast("Ride Started", "You are on your way to the destination")
+          break
+        case "completed":
+          showSuccessToast("Ride Complete", "Thank you for riding with us")
+          break
+      }
+    }
+    setPrevStatus(status)
+  }, [status, driver])
+
   return (
     <SafeAreaView style={{ flex: 1 }}>
       <View style={{ flex: 1 }}>
-        <MapView
-          provider={PROVIDER_GOOGLE}
-          style={{ flex: 1 }}
-          initialRegion={{
+        <MapComponent
+          pickupCoords={pickupCoords}
+          destinationCoords={status !== "accepted" ? destinationCoords : undefined}
+          driverCoords={driver?.current_location || undefined}
+          routeCoordinates={(status === "requested" || status === "in_progress") ? routeToDestination : undefined}
+          driverRouteCoordinates={status === "accepted" ? routeToPickup : undefined}
+          bottomSheetHeight={bottomSheetHeight}
+          region={{
             ...pickupCoords,
             latitudeDelta: 0.02,
             longitudeDelta: 0.02,
           }}
-          region={
-            // When driver is coming, focus on driver's location
-            status === "accepted" && driver?.current_location
-              ? {
-                  ...driver.current_location,
-                  latitudeDelta: 0.02,
-                  longitudeDelta: 0.02,
-                }
-              // When ride is in progress, focus on pickup location
-              : status === "in_progress"
-              ? {
-                  ...pickupCoords,
-                  latitudeDelta: 0.02,
-                  longitudeDelta: 0.02,
-                }
-              // Otherwise, don't override the map's current view
-              : undefined
-          }
-        >
-          {/* Pickup marker - always show as a pin */}
-          <Marker coordinate={pickupCoords} anchor={{ x: 0, y: 0 }}>
-          <View className="bg-black p-[6px] rounded-full">
-          <View className="bg-white p-[3px] rounded-full"/>
-          </View>
-          </Marker>
-
-          {/* Destination marker - always show as a pin */}
-          <Marker coordinate={destinationCoords} anchor={{ x: 0, y: 0 }}>
-          <View className="bg-black p-[6px]">
-          <View className="bg-white p-[3px] rounded-full"/>
-          </View>
-          </Marker>
-
-          {/* Driver marker - always show as a car */}
-          {driver?.current_location && (
-            <Marker coordinate={driver.current_location}>
-              <View className="bg-primary p-2 rounded-full">
-                <Ionicons 
-                  name="car-sport" 
-                  size={20} 
-                  color="white" 
-                />
-              </View>
-            </Marker>
-          )}
-
-          {/* Route from driver to pickup (when driver is coming) */}
-          {status === "accepted" && routeToPickup.length > 0 && (
-            <Polyline
-              coordinates={routeToPickup}
-              strokeWidth={5}
-              strokeColor="#4CAF50"
-              lineDashPattern={[0]}
-              zIndex={2}
-            />
-          )}
-
-          {/* Route from pickup to destination (when ride is requested or in progress) */}
-          {(status === "requested" || status === "in_progress") && 
-           routeToDestination.length > 0 && (
-            <Polyline
-              coordinates={routeToDestination}
-              strokeWidth={4}
-              strokeColor="#2563eb"
-              zIndex={1}
-            />
-          )}
-        </MapView>
+        />
         {/* Bottom Sheet */}
         <BottomSheet
           ref={bottomSheetRef}
@@ -1005,9 +972,9 @@ export default function BookingScreen() {
                     <Text className="text-base font-pmedium text-textSecondary">
                       {driver.name}
                     </Text>
-                    {status === "accepted" && (
+                    {status === "accepted" && driverEta && (
                       <Text className="text-xs font-pregular text-textTertiary">
-                        Arriving in a few minutes
+                        Arriving in {driverEta}
                       </Text>
                     )}
                   </View>
@@ -1027,6 +994,11 @@ export default function BookingScreen() {
                     <Text className="text-xs font-pregular text-textTertiary mt-1">
                       {getVehicleDisplayName(vehicleType)}
                     </Text>
+                    {status === "accepted" && driverDistance && (
+                      <Text className="text-xs font-pregular text-textTertiary mt-1">
+                        {driverDistance} away
+                      </Text>
+                    )}
                   </View>
                 )}
               </View>
@@ -1043,7 +1015,7 @@ export default function BookingScreen() {
             )}
 
             {/* Cancel Button */}
-            {status === "requested" && (
+            {(status === "requested" || status === "accepted") && (
               <TouchableOpacity
                 onPress={handleCancelPress}
                 className="py-4 rounded-xl border border-red-500"

@@ -37,18 +37,17 @@ export default function ProfileScreen() {
             </Text>
           </View>
 
-          <View className="space-y-4">
-            <View>
-              <Text className="text-sm font-pregular text-textSecondary mb-1">
+          <View className="gap-4">
+            <View className="flex-col items-start justify-between gap-2">
+              <Text className="text-sm font-pregular text-textSecondary">
                 Phone Number
               </Text>
               <Text className="text-base font-pmedium text-textPrimary">
-                {user?.phone || "No phone number"}
+                {user?.phone?.slice(0, 3) + " " + user?.phone?.slice(3, 13)}
               </Text>
             </View>
-
-            <View>
-              <Text className="text-sm font-pregular text-textSecondary mb-1">
+            <View className="flex-col items-start justify-between gap-2">
+              <Text className="text-sm font-pregular text-textSecondary">
                 Email
               </Text>
               <Text className="text-base font-pmedium text-textPrimary">

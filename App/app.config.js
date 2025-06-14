@@ -4,7 +4,7 @@
     "slug": "dela",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/dela-logo.png",
+    "icon": "./assets/images/android-icon.png",
     "scheme": "dela",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
@@ -13,11 +13,16 @@
     },
     "android": {
       "adaptiveIcon": {
-        "foregroundImage": "./assets/images/dela-logo.png",
+        "foregroundImage": "./assets/images/android-icon.png",
         "backgroundColor": "#ffffff"
       },
       "edgeToEdgeEnabled": true,
-      "package": "com.swymbnsl.dela"
+      "package": "com.swymbnsl.dela",
+      "config": {
+        "googleMaps": {
+          "apiKey": process.env.GOOGLE_MAPS_API_KEY
+        }
+      }
     },
     "web": {
       "bundler": "metro",
@@ -29,7 +34,7 @@
       [
         "expo-splash-screen",
         {
-          "image": "./assets/images/dela-logo.png",
+          "image": "./assets/images/splash-icon.png",
           "imageWidth": 200,
           "resizeMode": "contain",
           "backgroundColor": "#ffffff"

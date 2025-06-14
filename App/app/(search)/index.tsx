@@ -1,15 +1,16 @@
 import {
-  BackButton,
-  LocationBottomSheet,
-  MapComponent,
+    BackButton,
+    LocationBottomSheet,
+    MapComponent,
 } from "@/components/search"
 import RideOptions from "@/components/search/RideOptions"
 import {
-  decodePolyline,
-  getCoordinatesFromAddress,
-  getRouteDetails,
+    decodePolyline,
+    getCoordinatesFromAddress,
+    getRouteDetails,
 } from "@/lib/mapFunctions"
 import { supabase } from "@/lib/supabase"
+import { showErrorToast, showSuccessToast } from "@/utils/toast"
 import * as Location from "expo-location"
 import { useRouter } from "expo-router"
 import React, { useEffect, useState } from "react"
@@ -457,7 +458,7 @@ export default function SearchScreen() {
       )
 
       if (!selectedRide) {
-        Alert.alert("Error", "Please select a ride option")
+        showErrorToast("Selection Error", "Please select a ride option")
         return
       }
 
@@ -496,9 +497,11 @@ export default function SearchScreen() {
 
       if (error) {
         console.error("Error booking ride:", error)
-        Alert.alert("Error", "Could not book ride. Please try again.")
+        showErrorToast("Booking Error", "Could not book ride. Please try again.")
         return
       }
+
+      showSuccessToast("Ride Requested", "Looking for drivers near you")
 
       // Navigate to booking screen
       router.push({
@@ -516,7 +519,7 @@ export default function SearchScreen() {
       })
     } catch (error) {
       console.error("Error booking ride:", error)
-      Alert.alert("Error", "Could not book ride. Please try again.")
+      showErrorToast("Booking Error", "Could not book ride. Please try again.")
     }
   }
 

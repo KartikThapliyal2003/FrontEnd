@@ -1,13 +1,18 @@
 import { useUserContext } from "@/context/userContextProvider"
 import React from "react"
-import { Text, View } from "react-native"
+import { Image, Text, View } from "react-native"
 
 interface UserAvatarProps {
   name?: string | null
   size?: "small" | "medium" | "large"
+  imageUri?: string | null
 }
 
-export default function UserAvatar({ name: propName, size = "medium" }: UserAvatarProps) {
+export default function UserAvatar({ 
+  name: propName, 
+  size = "medium", 
+  imageUri: propImageUri 
+}: UserAvatarProps) {
   const { user } = useUserContext()
   
   const sizeClasses = {
@@ -19,6 +24,18 @@ export default function UserAvatar({ name: propName, size = "medium" }: UserAvat
   // Use provided name prop first, fall back to user context name if available
   const name = propName || user?.name
   const initial = name ? name.charAt(0).toUpperCase() : "U"
+  
+  // Use provided imageUri first, fall back to user context avatar if available
+  const imageUri = propImageUri || user?.avatar
+
+  if (imageUri) {
+    return (
+      <Image
+        source={{ uri: imageUri }}
+        className={`${sizeClasses[size].split(' ').slice(0, 2).join(' ')} rounded-full`}
+      />
+    )
+  }
   
   return (
     <View 
