@@ -39,8 +39,9 @@ export default function RootLayout() {
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="index" />
         <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="(auth)/sign-in" />
-        <Stack.Screen name="(auth)/sign-up" />
+        <Stack.Screen name="(auth)/index" />
+        <Stack.Screen name="(auth)/complete-profile" />
+        <Stack.Screen name="(auth)/otp-verification" />
         <Stack.Screen name="+not-found" />
       </Stack>
       <StatusBar style="dark" backgroundColor={Colours.backgroundColor} />
