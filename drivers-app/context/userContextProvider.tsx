@@ -1,5 +1,5 @@
 import { getUserProfile, isAuthenticated, logout } from "@/lib/auth"
-import { UserContextType, UserType } from "@/types/context-types"
+import { UserContextType, DriverType } from "@/types/context-types"
 import { showErrorToast } from "@/utils/toast"
 import { AxiosError } from "axios"
 import React, { createContext, useContext, useEffect, useState } from "react"
@@ -8,18 +8,18 @@ type UserProviderPropType = {
   children: React.ReactNode
 }
 
-export const UserContext = createContext<UserContextType | undefined>(undefined)
+export const UserContext = createContext<UserContextType | null>(null)
 
 export const useUserContext = () => {
   const context = useContext(UserContext)
-  if (context === undefined) {
+  if (context === null) {
     throw new Error("useUserContext must be used within a UserProvider")
   }
   return context
 }
 
 export const UserProvider = ({ children }: UserProviderPropType) => {
-  const [user, setUser] = useState<UserType | undefined>(undefined)
+  const [user, setUser] = useState<DriverType | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [isUserAuthenticated, setIsUserAuthenticated] = useState(false)
 
@@ -31,7 +31,7 @@ export const UserProvider = ({ children }: UserProviderPropType) => {
       setIsUserAuthenticated(authStatus)
 
       if (!authStatus) {
-        setUser(undefined)
+        setUser(null)
         return
       }
 
@@ -39,27 +39,22 @@ export const UserProvider = ({ children }: UserProviderPropType) => {
 
       if (profile) {
         console.log("User profile fetched:", profile)
-        setUser({
-          id: profile.userId,
-          name: profile.name || null,
-          email: profile.email || null,
-          avatar: profile.profilePicture || null,
-          phone: profile.phone || null,
-        })
+        setUser(profile)
       } else {
-        setUser(undefined)
+        setUser(null)
       }
     } catch (error) {
       if (error instanceof AxiosError) {
         console.error("Error fetching user:", error.response?.data)
-        if (error.response?.status !== 401) { // Don't show error for auth issues
+        if (error.response?.status !== 401) {
+          // Don't show error for auth issues
           showErrorToast("Profile Error", "Failed to load your profile")
         }
       } else {
         console.error("Error fetching user:", error)
         showErrorToast("Connection Error", "Please check your connection")
       }
-      setUser(undefined)
+      setUser(null)
       setIsUserAuthenticated(false)
     } finally {
       setIsLoading(false)
@@ -71,13 +66,13 @@ export const UserProvider = ({ children }: UserProviderPropType) => {
       setIsLoading(true)
       await logout()
       setIsUserAuthenticated(false)
-      setUser(undefined)
+      setUser(null)
     } catch (error) {
       console.error("Error logging out:", error)
       showErrorToast("Logout Error", "Failed to logout properly")
       // Still clear user data even if logout API fails
       setIsUserAuthenticated(false)
-      setUser(undefined)
+      setUser(null)
     } finally {
       setIsLoading(false)
     }

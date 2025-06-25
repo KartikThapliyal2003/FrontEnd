@@ -1,0 +1,53 @@
+import React from "react"
+import { View, Text, TouchableOpacity } from "react-native"
+import { Colours } from "@/constants/colours"
+import UserAvatar from "@/components/ui/UserAvatar"
+import { AntDesign } from "@expo/vector-icons"
+
+type TopHeaderProps = {
+  name: string | null
+  rating: number
+  todayEarnings: string
+  avatar?: string
+  onProfilePress?: () => void
+}
+
+const TopHeader = ({
+  name,
+  rating,
+  todayEarnings,
+  avatar,
+  onProfilePress,
+}: TopHeaderProps) => {
+  return (
+    <View className="h-64 flex flex-col justify-center rounded-b-[28px] bg-primary">
+      <View className="flex-row justify-between px-8 items-center w-full">
+        <View className="flex-col gap-4">
+          <View className="flex-row items-center -mb-2">
+            <Text className="text-yellow-400 font-pbold mr-1 pt-1">
+              {rating}
+            </Text>
+            <AntDesign name="star" size={16} color="#FFD700" />
+          </View>
+          <Text className="text-white font-pbold text-4xl">{name}</Text>
+          <Text className="text-white/70 font-pmedium text-sm uppercase">
+            TODAY'S EARNINGS
+          </Text>
+          <Text className="text-white font-pbold text-4xl">
+            ₹{todayEarnings}
+          </Text>
+        </View>
+        <TouchableOpacity onPress={onProfilePress}>
+          <UserAvatar
+            size="xlarge"
+            name={name}
+            imageUri={avatar}
+            rounded={false}
+          />
+        </TouchableOpacity>
+      </View>
+    </View>
+  )
+}
+
+export default TopHeader

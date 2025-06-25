@@ -1,15 +1,26 @@
+import { Database } from "./supabase"
+
+type DriverDB = Database["public"]["Tables"]["drivers"]["Row"]
+
 export interface UserContextType {
-  user: UserType | undefined
+  user: DriverType | null
   isLoading: boolean
   fetchUser: () => Promise<void>
   logoutUser: () => Promise<void>
   isAuthenticated: boolean
 }
 
-export interface UserType {
-  id: string | null
+interface UserType {
+  user_id: string | null
   name: string | null
-  email: string | null
-  avatar: string | null
   phone: string | null
+  email: string | null
+  profile_picture: string | null
+  status: string | null
+  created_at: string | null
+  updated_at: string | null
+}
+
+export interface DriverType extends DriverDB {
+  users: UserType
 }
