@@ -1,20 +1,11 @@
-import { AUTH } from "@/constants/endpoints"
+import { AUTH, DRIVER } from "@/constants/endpoints"
 import * as SecureStore from "expo-secure-store"
 import api from "./api"
+import { DriverType } from "@/types/context-types"
 
 export type AuthResponse = {
   access_token: string
   isNewUser: boolean
-}
-
-export type UserProfile = {
-  userId: string
-  name: string
-  phone: string
-  email: string
-  profilePicture: string
-  status: string
-  createdAt: string
 }
 
 // Function to send OTP
@@ -50,7 +41,7 @@ export const verifyOTP = async (phone: string, otp: string) => {
 // Function to get user profile
 export const getUserProfile = async () => {
   try {
-    const response = await api.get<UserProfile>(AUTH.PROFILE)
+    const response = await api.get<DriverType>(DRIVER.PROFILE)
     return response.data
   } catch (error) {
     throw error
@@ -64,7 +55,7 @@ export const updateUserProfile = async (data: {
   address?: string
 }) => {
   try {
-    const response = await api.post<UserProfile>(AUTH.PROFILE, data)
+    const response = await api.post<DriverType>(DRIVER.PROFILE, data)
     return response.data
   } catch (error) {
     throw error
@@ -74,20 +65,20 @@ export const updateUserProfile = async (data: {
 // Function to upload profile picture
 export const uploadProfilePicture = async (file: FormData) => {
   try {
-    console.log("Uploading profile picture with FormData:", file);
-    
+    console.log("Uploading profile picture with FormData:", file)
+
     const response = await api.post(AUTH.PROFILE_PICTURE, file, {
       headers: {
         "Content-Type": "multipart/form-data",
-        "Accept": "application/json",
+        Accept: "application/json",
       },
-    });
-    
-    console.log("Profile picture upload response:", response.data);
-    return response.data;
+    })
+
+    console.log("Profile picture upload response:", response.data)
+    return response.data
   } catch (error) {
-    console.error("Error uploading profile picture:", error);
-    throw error;
+    console.error("Error uploading profile picture:", error)
+    throw error
   }
 }
 
