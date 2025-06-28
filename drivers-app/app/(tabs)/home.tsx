@@ -5,6 +5,9 @@ import { useUserContext } from "@/context/userContextProvider"
 import TopHeader from "@/components/home/TopHeader"
 import AppLayout from "@/components/ui/AppLayout"
 import RideHistory from "@/components/home/RideHistory"
+import OnlineToggle from "@/components/home/OnlineToggle"
+import TodaySummary from "@/components/home/TodaySummary"
+import { Colours } from "@/constants/colours"
 
 const demoTransactions = [
   {
@@ -22,9 +25,11 @@ export default function Home() {
   const { user } = useUserContext()
 
   return (
-    <AppLayout>
+    <AppLayout statusBarColor={Colours.primary}>
       <TopHeader name={user?.users?.name!} rating={4.79} todayEarnings="987" />
-      <RideHistory transactions={demoTransactions} />
+      <OnlineToggle />
+      <TodaySummary />
+      <RideHistory transactions={demoTransactions} onViewAll={() => {}} />
     </AppLayout>
   )
 }

@@ -1,6 +1,6 @@
 import CustomButton from "@/components/custom-button"
+import AppLayout from "@/components/ui/AppLayout"
 import ListItem from "@/components/ui/ListItem"
-import ScreenLayout from "@/components/ui/ScreenLayout"
 import UserAvatar from "@/components/ui/UserAvatar"
 import { useUserContext } from "@/context/userContextProvider"
 import { showSuccessToast } from "@/utils/toast"
@@ -30,7 +30,7 @@ export default function SettingsScreen() {
   }
 
   return (
-    <ScreenLayout title="Settings">
+    <AppLayout>
       <View className="px-5">
         {/* Profile Card */}
         <TouchableOpacity
@@ -124,6 +124,6 @@ export default function SettingsScreen() {
           tailwindClasses="w-full"
         />
       </View>
-    </ScreenLayout>
+    </AppLayout>
   )
 }

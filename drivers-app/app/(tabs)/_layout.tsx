@@ -1,6 +1,6 @@
 import { Colours } from "@/constants/colours"
 import { useUserContext } from "@/context/userContextProvider"
-import { Ionicons } from "@expo/vector-icons"
+import { FontAwesome5, Ionicons } from "@expo/vector-icons"
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs"
 import { router } from "expo-router"
 import React, { useEffect } from "react"
@@ -12,6 +12,7 @@ const Tab = createBottomTabNavigator()
 import Home from "./home"
 import NotificationsScreen from "./notifications"
 import SettingsScreen from "./settings"
+import Transactions from "./transactions"
 import TripsScreen from "./trips"
 
 const TabsLayout = () => {
@@ -43,23 +44,28 @@ const TabsLayout = () => {
           backgroundColor: Colours.cardBg,
           elevation: 5,
           shadowOpacity: 0.1,
-          height: 60,
+          height: 65,
+        },
+        tabBarItemStyle: {
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          paddingTop: 4,
         },
         tabBarLabelStyle: {
-          fontSize: 12,
+          fontSize: 11,
           fontFamily: "Poppins-Medium",
-          paddingBottom: 5,
         },
         headerShown: false,
       }}
     >
       <Tab.Screen
-        name="home"
+        name="dashboard"
         component={Home}
         options={{
-          tabBarLabel: "Home",
+          tabBarLabel: "Dashboard",
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="home" size={size} color={color} />
+            <Ionicons name="speedometer" size={size} color={color} />
           ),
         }}
       />
@@ -81,19 +87,6 @@ const TabsLayout = () => {
           tabBarIcon: ({ color, size }) => (
             <View>
               <Ionicons name="notifications" size={size} color={color} />
-              {/* Notification dot - Uncomment when notifications are implemented
-              <View
-                style={{
-                  position: "absolute",
-                  right: -6,
-                  top: 0,
-                  backgroundColor: Colours.accent,
-                  borderRadius: 6,
-                  width: 8,
-                  height: 8,
-                }}
-              />
-              */}
             </View>
           ),
         }}
