@@ -18,6 +18,7 @@ const demoTransactions = [
     amount: "₹150",
     time: "Today, 3:50 pm",
     distance: "17",
+    status: "completed",
   },
 ]
 
@@ -26,7 +27,12 @@ export default function Home() {
 
   return (
     <AppLayout statusBarColor={Colours.primary}>
-      <TopHeader name={user?.users?.name!} rating={4.79} todayEarnings="987" />
+      <TopHeader
+        name={user?.users.name!}
+        avatar={user?.users.profile_picture}
+        rating={4.79}
+        todayEarnings="987"
+      />
       <OnlineToggle />
       <TodaySummary />
       <RideHistory transactions={demoTransactions} onViewAll={() => {}} />

@@ -1,32 +1,18 @@
 import { Colours } from "@/constants/colours"
+import { Ride } from "@/types/ride-types"
 import { Ionicons } from "@expo/vector-icons"
 import { Text, View } from "react-native"
-
-type Transaction = {
-  id: string
-  riderName: string
-  pickupLocation: string
-  dropLocation: string
-  amount: string
-  time: string
-  distance: string
-}
 
 const RideCard = ({
   item,
   classProps,
 }: {
-  item: Transaction
+  item: Ride
   classProps?: string
 }) => (
   <View className={`py-4 border-b ${classProps} border-gray-100`}>
     <View className="flex-row justify-between items-start mb-2">
-      <View className="flex-row items-center">
-        <View className="w-10 h-10 rounded-full bg-primary/10 items-center justify-center mr-3">
-          <Ionicons name="person" size={18} color={Colours.primary} />
-        </View>
-        <Text className="font-pbold text-gray-800">{item.riderName}</Text>
-      </View>
+      <Text className="font-pbold text-gray-800">{item.riderName}</Text>
       <View>
         <Text className="font-pbold text-primary">{item.amount}</Text>
         <Text className="font-pmedium text-xs text-gray-500 text-right">
@@ -35,7 +21,7 @@ const RideCard = ({
       </View>
     </View>
 
-    <View className="pl-13 pr-2">
+    <View className="pl-2 pr-2">
       <View className="flex-row items-start mb-1">
         <View className="mr-3 mt-1">
           <View className="w-3 h-3 rounded-full bg-green-500" />
@@ -66,9 +52,30 @@ const RideCard = ({
         </View>
       </View>
 
-      <Text className="font-pmedium text-xs text-gray-500 mt-2">
-        {item.time}
-      </Text>
+      <View className="flex-row justify-between items-center mt-2">
+        <Text className="font-pmedium text-xs text-gray-500">{item.time}</Text>
+        <View
+          className={`px-2 py-0.5 rounded-full -mr-4 ${
+            item.status === "completed"
+              ? "bg-green-100/70"
+              : item.status === "cancelled"
+                ? "bg-red-100/70"
+                : "bg-blue-100/70"
+          }`}
+        >
+          <Text
+            className={`text-xs font-pmedium ${
+              item.status === "completed"
+                ? "text-green-700"
+                : item.status === "cancelled"
+                  ? "text-red-700"
+                  : "text-blue-700"
+            }`}
+          >
+            {item.status.charAt(0).toUpperCase() + item.status.slice(1)}
+          </Text>
+        </View>
+      </View>
     </View>
   </View>
 )

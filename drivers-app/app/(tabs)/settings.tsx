@@ -1,129 +1,102 @@
-import CustomButton from "@/components/custom-button"
-import AppLayout from "@/components/ui/AppLayout"
-import ListItem from "@/components/ui/ListItem"
-import UserAvatar from "@/components/ui/UserAvatar"
-import { useUserContext } from "@/context/userContextProvider"
-import { showSuccessToast } from "@/utils/toast"
-import { router } from "expo-router"
 import React from "react"
-import { Text, TouchableOpacity, View } from "react-native"
+import { View, Text, TouchableOpacity } from "react-native"
+import {
+  ArrowLeft,
+  User,
+  Languages,
+  Car,
+  FileText,
+  Lock,
+} from "lucide-react-native"
+import { useUserContext } from "@/context/userContextProvider"
+import AppLayout from "@/components/ui/AppLayout"
+import { Colours } from "@/constants/colours"
+import SettingsItem from "@/components/settings/SettingsItem"
+import ProfileHeader from "@/components/settings/ProfileHeader"
+import { SettingItemType } from "@/types/component-types"
 
-export default function SettingsScreen() {
-  const { user, logoutUser } = useUserContext()
-
-  const handleLogout = async () => {
-    try {
-      await logoutUser()
-      showSuccessToast("Logged out", "You have been successfully logged out")
-      router.replace("/")
-    } catch (error) {
-      console.error("Logout error:", error)
-    }
-  }
-
-  const navigateToProfile = () => {
-    router.push("/(profile)/profile")
-  }
-
-  const navigateToEditProfile = () => {
-    router.push("/(profile)/edit-profile")
-  }
+const SettingsScreen = () => {
+  const { user } = useUserContext()
+  const settingsItems: SettingItemType[] = [
+    {
+      id: "profile",
+      icon: User,
+      title: "Profile",
+      onPress: () => console.log("Profile pressed"),
+    },
+    {
+      id: "language",
+      icon: Languages,
+      title: "Language",
+      onPress: () => console.log("Language pressed"),
+    },
+    {
+      id: "vehicle",
+      icon: Car,
+      title: "Vehicle Details",
+      onPress: () => console.log("Vehicle Details pressed"),
+    },
+    {
+      id: "terms",
+      icon: FileText,
+      title: "Terms of Service",
+      onPress: () => console.log("Terms pressed"),
+    },
+    {
+      id: "privacy",
+      icon: Lock,
+      title: "Privacy Policy",
+      onPress: () => console.log("Privacy pressed"),
+    },
+  ]
 
   return (
-    <AppLayout>
-      <View className="px-5">
-        {/* Profile Card */}
-        <TouchableOpacity
-          onPress={navigateToProfile}
-          className="mb-6 p-4 bg-white rounded-2xl shadow-sm"
-        >
-          <View className="flex-row items-center">
-            <UserAvatar size="medium" />
-            <View className="flex-1 ml-4">
-              <Text className="text-lg font-psemibold text-textPrimary">
-                {user?.name || "User"}
-              </Text>
-              <Text className="text-sm font-pregular text-textSecondary">
-                {user?.phone || "No phone"}
-              </Text>
+    <AppLayout
+      statusBarColor="white"
+      statusBarStyle="dark"
+      backgroundColor="white"
+    >
+      <View className="flex-row items-center px-6 py-4">
+        <Text className="text-4xl/relaxed  font-psemibold text-textPrimary">
+          Settings
+        </Text>
+      </View>
+
+      <ProfileHeader
+        name={user?.users.name!}
+        avatar={user?.users.profile_picture}
+        phone={user?.users.phone!}
+      />
+
+      {/* App Settings Section */}
+      <View className="mb-6">
+        <Text className="text-2xl font-psemibold text-textPrimary px-5 mb-4">
+          Account Settings
+        </Text>
+        <View>
+          {settingsItems.slice(0, 3).map((item, index) => (
+            <View key={item.id}>
+              <SettingsItem item={item} />
             </View>
-            <CustomButton
-              text="Edit"
-              type="secondary"
-              onPressFunction={navigateToEditProfile}
-              tailwindClasses="px-6"
-              icon={null}
-              isLoading={false}
-              isDisabled={false}
-            />
-          </View>
-        </TouchableOpacity>
-
-        {/* Settings Groups */}
-        <View className="mb-6">
-          <Text className="mb-2 text-sm font-psemibold text-textSecondary">
-            Account
-          </Text>
-          <View className="bg-white rounded-xl overflow-hidden">
-            <ListItem
-              title="Profile"
-              leftIcon="person-outline"
-              leftIconBgColor="#f5f5f5"
-              leftIconColor="#111"
-              onPress={navigateToProfile}
-            />
-            <ListItem
-              title="Payment Methods"
-              leftIcon="card-outline"
-              leftIconBgColor="#f5f5f5"
-              leftIconColor="#111"
-              onPress={() => {}}
-            />
-            <ListItem
-              title="Addresses"
-              leftIcon="location-outline"
-              leftIconBgColor="#f5f5f5"
-              leftIconColor="#111"
-              onPress={() => {}}
-              showBorder={false}
-            />
-          </View>
+          ))}
         </View>
+      </View>
 
-        <View className="mb-6">
-          <Text className="mb-2 text-sm font-psemibold text-textSecondary">
-            Support
-          </Text>
-          <View className="bg-white rounded-xl overflow-hidden">
-            <ListItem
-              title="Help Center"
-              leftIcon="help-circle-outline"
-              leftIconBgColor="#f5f5f5"
-              leftIconColor="#111"
-              onPress={() => {}}
-            />
-            <ListItem
-              title="About Us"
-              leftIcon="information-circle-outline"
-              leftIconBgColor="#f5f5f5"
-              leftIconColor="#111"
-              onPress={() => {}}
-              showBorder={false}
-            />
-          </View>
+      {/* Legal Section */}
+      <View className="mb-6">
+        <Text className="text-2xl font-psemibold text-gray-900 px-5 mb-4">
+          Legal
+        </Text>
+        <View>
+          {settingsItems.slice(3, 5).map((item, index) => (
+            <View key={item.id}>
+              <SettingsItem item={item} />
+            </View>
+          ))}
         </View>
-
-        {/* Logout Button */}
-        <CustomButton
-          text="Logout"
-          type="secondary"
-          onPressFunction={handleLogout}
-          icon={null}
-          isLoading={false}
-          isDisabled={false}
-          tailwindClasses="w-full"
-        />
       </View>
     </AppLayout>
   )
 }
+
+export default SettingsScreen

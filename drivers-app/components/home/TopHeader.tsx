@@ -8,7 +8,7 @@ type TopHeaderProps = {
   name: string | null
   rating: number
   todayEarnings: string
-  avatar?: string
+  avatar?: string | null
   onProfilePress?: () => void
 }
 
