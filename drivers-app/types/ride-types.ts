@@ -34,3 +34,23 @@ export interface Ride {
   distance: string
   status: "completed" | "cancelled" | "ongoing"
 }
+
+export type NearbyRide = {
+  id: string
+  pickupAddress: string
+  dropoffAddress: string
+  distance: string
+  duration: string
+  fare: number
+  timestamp: Date
+  rider: {
+    name: string
+    rating: number
+    totalRides: number
+  }
+  estimatedEarning: {
+    base: number
+    distance: number
+    total: number
+  }
+}
