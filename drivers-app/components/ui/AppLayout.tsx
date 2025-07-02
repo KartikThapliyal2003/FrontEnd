@@ -33,7 +33,7 @@ export default function AppLayout({
         barStyle={`${statusBarStyle}-content`}
       />
 
-      <SafeAreaView className={`flex-1 bg-${backgroundColor}`} edges={["top"]}>
+      <SafeAreaView className={`flex-1 bg-${backgroundColor}`}>
         <ScrollView
           className="flex-1"
           showsVerticalScrollIndicator={showsVerticalScrollIndicator}

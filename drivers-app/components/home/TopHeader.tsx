@@ -20,7 +20,7 @@ const TopHeader = ({
   onProfilePress,
 }: TopHeaderProps) => {
   return (
-    <View className="h-64 flex flex-col justify-center rounded-b-[28px] bg-primary">
+    <View className="h-64 flex flex-col justify-center rounded-b-[28px] bg-white">
       <View className="flex-row justify-between px-8 items-center w-full">
         <View className="flex-col gap-4">
           <View className="flex-row items-center -mb-2">
@@ -29,11 +29,11 @@ const TopHeader = ({
             </Text>
             <AntDesign name="star" size={16} color="#FFD700" />
           </View>
-          <Text className="text-white font-pbold text-4xl">{name}</Text>
-          <Text className="text-white/70 font-pmedium text-sm uppercase">
+          <Text className="text-textPrimary font-pbold text-4xl">{name}</Text>
+          <Text className="text-textPrimary/70 font-pmedium text-sm uppercase">
             TODAY'S EARNINGS
           </Text>
-          <Text className="text-white font-pbold text-4xl">
+          <Text className="text-textPrimary font-pbold text-4xl">
             ₹{todayEarnings}
           </Text>
         </View>

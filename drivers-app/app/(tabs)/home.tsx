@@ -26,7 +26,7 @@ export default function Home() {
   const { user } = useUserContext()
 
   return (
-    <AppLayout statusBarColor={Colours.primary}>
+    <AppLayout statusBarColor="white" statusBarStyle="dark">
       <TopHeader
         name={user?.users.name!}
         avatar={user?.users.profile_picture}
