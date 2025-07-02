@@ -1,6 +1,6 @@
 import React, { useRef, useState } from "react"
-import DriverMap from "@/components/DriverMap"
-import DriverBottomSheet from "@/components/DriverBottomSheet"
+import DriverMap from "@/components/map/DriverMap"
+import DriverBottomSheet from "@/components/map/DriverBottomSheet"
 import { View } from "react-native"
 import MapView from "react-native-maps"
 import BottomSheet from "@gorhom/bottom-sheet"
