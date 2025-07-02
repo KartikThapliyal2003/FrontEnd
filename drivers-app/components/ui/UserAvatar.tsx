@@ -16,7 +16,7 @@ export default function UserAvatar({
 }: UserAvatarProps) {
   const sizeClasses = {
     small: "w-8 h-8 text-lg",
-    medium: "w-11 h-11 text-xl",
+    medium: "w-16 h-16 text-2xl",
     large: "w-24 h-24 text-4xl",
     xlarge: "w-[100px] h-[100px] text-[36px]",
   }
@@ -30,7 +30,7 @@ export default function UserAvatar({
     return (
       <Image
         source={{ uri: imageUri }}
-        className={`${sizeClasses[size].split(" ").slice(0, 2).join(" ")} ${rounded ? "rounded-full" : "rounded-3xl"}`}
+        className={`${sizeClasses[size].split(" ").slice(0, 2).join(" ")} ${rounded ? "rounded-full" : "rounded-3xl"}  shadow-black shadow-sm`}
       />
     )
   }

@@ -1,17 +1,18 @@
-import React, { ReactNode } from "react";
-import { RefreshControl, ScrollView, StatusBar, View } from "react-native";
-import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
-import { Colours } from "@/constants/colours";
+import React, { ReactNode } from "react"
+import { RefreshControl, ScrollView, StatusBar, View } from "react-native"
+import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context"
+import { Colours } from "@/constants/colours"
 
 interface AppLayoutProps {
-  children: ReactNode;
-  refreshing?: boolean;
-  onRefresh?: () => void;
-  statusBarColor?: string;
-  statusBarStyle?: "light" | "dark";
-  showsVerticalScrollIndicator?: boolean;
-  contentContainerStyle?: string;
-  paddingHorizontal?: boolean;
+  children: ReactNode
+  refreshing?: boolean
+  onRefresh?: () => void
+  statusBarColor?: string
+  statusBarStyle?: "light" | "dark"
+  showsVerticalScrollIndicator?: boolean
+  contentContainerStyle?: string
+  paddingHorizontal?: boolean
+  backgroundColor?: string
 }
 
 export default function AppLayout({
@@ -23,6 +24,7 @@ export default function AppLayout({
   showsVerticalScrollIndicator = false,
   contentContainerStyle = "",
   paddingHorizontal = true,
+  backgroundColor = "background",
 }: AppLayoutProps) {
   return (
     <SafeAreaProvider>
@@ -31,7 +33,7 @@ export default function AppLayout({
         barStyle={`${statusBarStyle}-content`}
       />
 
-      <SafeAreaView className="flex-1 bg-background" edges={["top"]}>
+      <SafeAreaView className={`flex-1 bg-${backgroundColor}`}>
         <ScrollView
           className="flex-1"
           showsVerticalScrollIndicator={showsVerticalScrollIndicator}
@@ -51,5 +53,5 @@ export default function AppLayout({
         </ScrollView>
       </SafeAreaView>
     </SafeAreaProvider>
-  );
+  )
 }

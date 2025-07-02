@@ -1,0 +1,273 @@
+import { Colours } from "@/constants/colours"
+import { Ionicons } from "@expo/vector-icons"
+import BottomSheet, {
+  BottomSheetView,
+  BottomSheetFlatList,
+} from "@gorhom/bottom-sheet"
+import React, { useCallback, useMemo } from "react"
+import { Text, TouchableOpacity, View } from "react-native"
+import { EmptyState } from "./EmptyState"
+import type { NearbyRide } from "@/types/ride-types"
+
+type DriverBottomSheetProps = {
+  onMyLocationPress: () => void
+  bottomSheetRef: React.RefObject<BottomSheet | null>
+  nearbyRides?: NearbyRide[]
+  onAcceptRide?: (rideId: string) => void
+  selectedRideId?: string | null
+  onRideSelect?: (rideId: string) => void
+}
+
+const CustomHandle = ({
+  onMyLocationPress,
+}: {
+  onMyLocationPress: () => void
+}) => {
+  return (
+    <View className="relative w-full">
+      {/* Handle Indicator */}
+      <View className="self-center w-10 h-1 rounded-full bg-tertiary mt-2 mb-5" />
+
+      {/* Location Button */}
+      <TouchableOpacity
+        className="absolute -top-16 right-4 bg-cardBg w-12 h-12 rounded-full justify-center items-center shadow-lg border border-cardBorder"
+        style={{
+          shadowColor: "#000",
+          shadowOffset: { width: 0, height: 2 },
+          shadowOpacity: 0.2,
+          shadowRadius: 4,
+          elevation: 5,
+        }}
+        onPress={onMyLocationPress}
+      >
+        <Ionicons name="locate" size={24} color={Colours.primary} />
+      </TouchableOpacity>
+    </View>
+  )
+}
+
+const RideCard = ({
+  ride,
+  onAccept,
+  isSelected,
+  onSelect,
+}: {
+  ride: NearbyRide
+  onAccept: (id: string) => void
+  isSelected: boolean
+  onSelect: () => void
+}) => {
+  return (
+    <View
+      className={`bg-cardBg p-4 rounded-xl mb-4 border-2 ${
+        isSelected ? "border-primary" : "border-transparent"
+      }`}
+      style={{
+        shadowColor: "#000",
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.1,
+        shadowRadius: 4,
+        elevation: 3,
+      }}
+    >
+      {/* Make only the card content touchable, not the whole card */}
+      <TouchableOpacity
+        onPress={onSelect}
+        activeOpacity={1} // This prevents opacity effect
+        className="w-full"
+      >
+        {/* Header Section with Enhanced Design */}
+        <View className="flex-row justify-between items-start mb-4">
+          <View className="flex-1 flex-row items-center">
+            <View className="w-12 h-12 bg-primary/10 rounded-full items-center justify-center">
+              <Ionicons name="person" size={24} color={Colours.primary} />
+            </View>
+            <View className="ml-3 flex-1">
+              <Text className="font-pbold text-lg text-textSecondary">
+                {ride.rider.name}
+              </Text>
+              <View className="flex-row items-center">
+                <View className="flex-row items-center bg-yellow-50 px-2 py-1 rounded-full">
+                  <Ionicons name="star" size={14} color="#FFB800" />
+                  <Text className="text-xs font-pmedium text-yellow-600 ml-1">
+                    {ride.rider.rating}
+                  </Text>
+                </View>
+                <Text className="text-xs font-pregular text-textTertiary ml-2">
+                  {ride.rider.totalRides} rides
+                </Text>
+              </View>
+            </View>
+          </View>
+          <TouchableOpacity
+            onPress={() => onAccept(ride.id)}
+            className="bg-primary px-6 py-3 rounded-xl"
+            style={{
+              shadowColor: Colours.primary,
+              shadowOffset: { width: 0, height: 4 },
+              shadowOpacity: 0.2,
+              shadowRadius: 8,
+              elevation: 4,
+            }}
+          >
+            <Text className="text-white font-pbold">Accept</Text>
+          </TouchableOpacity>
+        </View>
+
+        {/* Route Details with Enhanced Visual Hierarchy */}
+        <View className="bg-gray-50 p-4 rounded-xl mb-4">
+          <View className="space-y-4">
+            <View className="flex-row items-center">
+              <View className="w-8 h-8 bg-green-100 rounded-full items-center justify-center">
+                <View className="w-3 h-3 rounded-full bg-green-500" />
+              </View>
+              <Text
+                className="flex-1 text-sm font-pmedium text-textSecondary ml-3"
+                numberOfLines={1}
+              >
+                {ride.pickupAddress}
+              </Text>
+            </View>
+            <View className="flex-row items-center">
+              <View className="w-8 h-8 bg-red-100 rounded-full items-center justify-center">
+                <View className="w-3 h-3 rounded-full bg-red-500" />
+              </View>
+              <Text
+                className="flex-1 text-sm font-pmedium text-textSecondary ml-3"
+                numberOfLines={1}
+              >
+                {ride.dropoffAddress}
+              </Text>
+            </View>
+          </View>
+        </View>
+
+        {/* Trip Metrics with Enhanced Visual Design */}
+        <View className="flex-row justify-between items-center">
+          <View className="items-center flex-1 p-3 bg-gray-50 rounded-xl mr-2">
+            <Ionicons
+              name="speedometer-outline"
+              size={20}
+              color={Colours.textPrimary}
+            />
+            <Text className="text-xs font-pmedium text-textPrimary mt-1">
+              Distance
+            </Text>
+            <Text className="font-pbold text-textSecondary">
+              {ride.distance}
+            </Text>
+          </View>
+          <View className="items-center flex-1 p-3 bg-gray-50 rounded-xl mr-2">
+            <Ionicons
+              name="time-outline"
+              size={20}
+              color={Colours.textPrimary}
+            />
+            <Text className="text-xs font-pmedium text-textPrimary mt-1">
+              Duration
+            </Text>
+            <Text className="font-pbold text-textSecondary">
+              {ride.duration}
+            </Text>
+          </View>
+          <View className="items-center flex-1 p-3 bg-gray-50 rounded-xl">
+            <Ionicons
+              name="cash-outline"
+              size={20}
+              color={Colours.textPrimary}
+            />
+            <Text className="text-xs font-pmedium text-textPrimary mt-1">
+              Earning
+            </Text>
+            <Text className="font-pbold text-textSecondary">
+              ₹{ride.estimatedEarning.total}
+            </Text>
+          </View>
+        </View>
+
+        {/* Fare Breakdown with Enhanced Design */}
+        <View className="mt-4 pt-4 border-t border-gray-100">
+          <Text className="text-sm font-pmedium text-textSecondary mb-2">
+            Fare breakdown
+          </Text>
+          <View className="space-y-2">
+            <View className="flex-row justify-between">
+              <Text className="text-sm font-pregular text-textTertiary">
+                Base fare
+              </Text>
+              <Text className="text-sm font-pmedium text-textSecondary">
+                ₹{ride.estimatedEarning.base}
+              </Text>
+            </View>
+            <View className="flex-row justify-between">
+              <Text className="text-sm font-pregular text-textTertiary">
+                Distance fare
+              </Text>
+              <Text className="text-sm font-pmedium text-textSecondary">
+                ₹{ride.estimatedEarning.distance}
+              </Text>
+            </View>
+          </View>
+        </View>
+      </TouchableOpacity>
+    </View>
+  )
+}
+
+const DriverBottomSheet = ({
+  onMyLocationPress,
+  bottomSheetRef,
+  nearbyRides = [],
+  onAcceptRide = () => {},
+  selectedRideId,
+  onRideSelect = () => {},
+}: DriverBottomSheetProps) => {
+  const snapPoints = useMemo(() => ["15%", "75%"], [])
+
+  const renderRide = useCallback(
+    ({ item }: { item: NearbyRide }) => (
+      <RideCard
+        ride={item}
+        onAccept={onAcceptRide}
+        isSelected={selectedRideId === item.id}
+        onSelect={() => onRideSelect(item.id)}
+      />
+    ),
+    [onAcceptRide, selectedRideId, onRideSelect]
+  )
+
+  return (
+    <BottomSheet
+      ref={bottomSheetRef}
+      snapPoints={snapPoints}
+      handleComponent={() => (
+        <CustomHandle onMyLocationPress={onMyLocationPress} />
+      )}
+      enablePanDownToClose={false}
+      backgroundStyle={{
+        backgroundColor: Colours.backgroundColor,
+        borderTopLeftRadius: 20,
+        borderTopRightRadius: 20,
+      }}
+    >
+      <BottomSheetView className="flex-1 px-4">
+        <Text className="text-lg font-pbold text-textSecondary mb-4">
+          Nearby Rides
+        </Text>
+        {nearbyRides.length === 0 ? (
+          <EmptyState />
+        ) : (
+          <BottomSheetFlatList
+            data={nearbyRides}
+            renderItem={renderRide}
+            keyExtractor={(item) => item.id}
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={{ paddingBottom: 20 }}
+          />
+        )}
+      </BottomSheetView>
+    </BottomSheet>
+  )
+}
+
+export default DriverBottomSheet
