@@ -3,17 +3,23 @@ import {
   isAuthenticated,
   logout,
   updateDriverAvailability,
+  updateDriverLocation,
 } from "@/lib/auth"
 import { UserContextType, DriverType } from "@/types/context-types"
 import { showErrorToast } from "@/utils/toast"
 import { AxiosError } from "axios"
-import React, { createContext, useContext, useEffect, useState } from "react"
+import React, { createContext, useContext, useEffect, useState, useRef } from "react"
+import { supabase } from "@/lib/supabase"
+import * as Location from "expo-location"
 
 type UserProviderPropType = {
   children: React.ReactNode
 }
 
 export const UserContext = createContext<UserContextType | null>(null)
+
+// Create variables to store the Supabase subscription and throttle timeout
+let locationUpdateThrottleTimeout: number | null = null
 
 export const useUserContext = () => {
   const context = useContext(UserContext)
@@ -27,6 +33,7 @@ export const UserProvider = ({ children }: UserProviderPropType) => {
   const [user, setUser] = useState<DriverType | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [isUserAuthenticated, setIsUserAuthenticated] = useState(false)
+  const supabaseSubscription = useRef<{ unsubscribe: () => void } | null>(null)
 
   // Fetch user data from the backend
   const fetchUser = async () => {
@@ -100,6 +107,43 @@ export const UserProvider = ({ children }: UserProviderPropType) => {
     }
   }
 
+  // Set up Supabase real-time subscription for driver location updates
+  useEffect(() => {
+    if (user?.driver_id) {
+      // Clean up any existing subscription
+      if (supabaseSubscription.current) {
+        supabaseSubscription.current.unsubscribe()
+      }
+
+      // Subscribe to changes on the drivers table for this driver
+      const subscription = supabase
+        .channel(`driver-${user.driver_id}`)
+        .on(
+          'postgres_changes',
+          {
+            event: 'UPDATE',
+            schema: 'public',
+            table: 'drivers',
+            filter: `driver_id=eq.${user.driver_id}`,
+          },
+          (payload) => {
+            console.log('Driver data updated:', payload)
+            // Update the local user state with the new data
+            if (payload.new) {
+              setUser(prev => prev ? { ...prev, ...payload.new } : null)
+            }
+          }
+        )
+        .subscribe()
+
+      supabaseSubscription.current = subscription
+
+      return () => {
+        subscription.unsubscribe()
+      }
+    }
+  }, [user?.driver_id])
+
   // Check authentication and fetch user data on initial load
   useEffect(() => {
     const initializeAuth = async () => {
@@ -122,6 +166,60 @@ export const UserProvider = ({ children }: UserProviderPropType) => {
   }, [])
 
   // Expose these values to the entire app
+  // Function to update driver location in the database
+  const updateLocation = async (location: { latitude: number; longitude: number }) => {
+    if (!user?.driver_id) return
+    
+    // Throttle location updates to avoid excessive database writes
+    if (locationUpdateThrottleTimeout) {
+      return
+    }
+    
+    locationUpdateThrottleTimeout = setTimeout(() => {
+      locationUpdateThrottleTimeout = null
+    }, 10000) // Update location at most once every 10 seconds
+    
+    try {
+      await updateDriverLocation(user.driver_id, location)
+      console.log('Driver location updated:', location)
+    } catch (error) {
+      console.error("Failed to update driver location:", error)
+    }
+  }
+  
+  // Function to start location tracking when driver goes online
+  const startLocationTracking = async () => {
+    if (!user?.driver_id || !user.is_available) return
+    
+    try {
+      // Check if we have location permissions
+      const { status } = await Location.requestForegroundPermissionsAsync()
+      if (status !== 'granted') {
+        console.log('Location permission denied')
+        return
+      }
+      
+      // Get current position and update in database
+      const position = await Location.getCurrentPositionAsync({
+        accuracy: Location.Accuracy.Balanced
+      })
+      
+      await updateLocation({
+        latitude: position.coords.latitude,
+        longitude: position.coords.longitude
+      })
+    } catch (error) {
+      console.error('Error starting location tracking:', error)
+    }
+  }
+  
+  // Start location tracking when driver goes online
+  useEffect(() => {
+    if (user?.is_available) {
+      startLocationTracking()
+    }
+  }, [user?.is_available])
+
   return (
     <UserContext.Provider
       value={{
@@ -131,6 +229,7 @@ export const UserProvider = ({ children }: UserProviderPropType) => {
         logoutUser,
         isAuthenticated: isUserAuthenticated,
         toggleAvailability,
+        updateLocation,
       }}
     >
       {children}

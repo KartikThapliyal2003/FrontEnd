@@ -9,6 +9,7 @@ export interface UserContextType {
   logoutUser: () => Promise<void>
   isAuthenticated: boolean
   toggleAvailability: () => Promise<void>
+  updateLocation: (location: { latitude: number; longitude: number }) => Promise<void>
 }
 
 interface UserType {

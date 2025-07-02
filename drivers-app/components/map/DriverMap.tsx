@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from "react"
 import { StyleSheet, View, Dimensions } from "react-native"
 import MapView, { PROVIDER_GOOGLE } from "react-native-maps"
 import * as Location from "expo-location"
+import { useUserContext } from "@/context/userContextProvider"
 
 type DriverMapProps = {
   onLocationChange?: (location: Location.LocationObject) => void
@@ -10,6 +11,7 @@ type DriverMapProps = {
 
 const DriverMap = ({ onLocationChange, mapRef }: DriverMapProps) => {
   const [location, setLocation] = useState<Location.LocationObject | null>(null)
+  const { user, updateLocation } = useUserContext()
 
   useEffect(() => {
     ;(async () => {
@@ -24,6 +26,14 @@ const DriverMap = ({ onLocationChange, mapRef }: DriverMapProps) => {
       })
       setLocation(currentLocation)
       onLocationChange?.(currentLocation)
+      
+      // Update location in the database if user is available
+      if (user?.is_available) {
+        updateLocation({
+          latitude: currentLocation.coords.latitude,
+          longitude: currentLocation.coords.longitude
+        })
+      }
 
       mapRef.current?.animateToRegion(
         {
@@ -44,6 +54,14 @@ const DriverMap = ({ onLocationChange, mapRef }: DriverMapProps) => {
       (newLocation) => {
         setLocation(newLocation)
         onLocationChange?.(newLocation)
+        
+        // Update location in the database if user is available
+        if (user?.is_available) {
+          updateLocation({
+            latitude: newLocation.coords.latitude,
+            longitude: newLocation.coords.longitude
+          })
+        }
       }
     )
 

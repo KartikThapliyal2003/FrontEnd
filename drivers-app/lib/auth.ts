@@ -148,3 +148,25 @@ export const updateDriverAvailability = async (
     throw error
   }
 }
+
+// Function to update driver location
+export const updateDriverLocation = async (
+  driverId: string,
+  location: { latitude: number; longitude: number }
+) => {
+  try {
+    const { error } = await supabase
+      .from("drivers")
+      .update({ 
+        current_location: `POINT(${location.longitude} ${location.latitude})`,
+        updated_at: new Date().toISOString()
+      })
+      .eq("driver_id", driverId)
+
+    if (error) throw error
+    return true
+  } catch (error) {
+    console.error("Error updating driver location:", error)
+    throw error
+  }
+}
