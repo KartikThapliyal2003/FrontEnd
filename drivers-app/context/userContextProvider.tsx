@@ -1,4 +1,9 @@
-import { getUserProfile, isAuthenticated, logout } from "@/lib/auth"
+import {
+  getUserProfile,
+  isAuthenticated,
+  logout,
+  updateDriverAvailability,
+} from "@/lib/auth"
 import { UserContextType, DriverType } from "@/types/context-types"
 import { showErrorToast } from "@/utils/toast"
 import { AxiosError } from "axios"
@@ -78,6 +83,23 @@ export const UserProvider = ({ children }: UserProviderPropType) => {
     }
   }
 
+  const toggleAvailability = async () => {
+    if (!user) return
+
+    try {
+      const newStatus = !user.is_available
+      setUser((prev) => (prev ? { ...prev, is_available: newStatus } : null))
+
+      await updateDriverAvailability(user.driver_id, newStatus)
+    } catch (error) {
+      setUser((prev) =>
+        prev ? { ...prev, is_available: !prev.is_available } : null
+      )
+      console.error("Error updating availability:", error)
+      showErrorToast("Update Error", "Failed to update availability status")
+    }
+  }
+
   // Check authentication and fetch user data on initial load
   useEffect(() => {
     const initializeAuth = async () => {
@@ -108,6 +130,7 @@ export const UserProvider = ({ children }: UserProviderPropType) => {
         fetchUser,
         logoutUser,
         isAuthenticated: isUserAuthenticated,
+        toggleAvailability,
       }}
     >
       {children}

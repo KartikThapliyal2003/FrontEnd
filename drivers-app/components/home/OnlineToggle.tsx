@@ -1,9 +1,18 @@
 import { Colours } from "@/constants/colours"
-import { useState } from "react"
+import { useUserContext } from "@/context/userContextProvider"
 import { Switch, Text, View } from "react-native"
+import { useState } from "react"
 
 const OnlineToggle = () => {
-  const [isOnline, setIsOnline] = useState(true)
+  const { user, toggleAvailability } = useUserContext()
+  const [isToggling, setIsToggling] = useState(false)
+  const isOnline = user?.is_available ?? false
+
+  const handleToggle = async () => {
+    setIsToggling(true)
+    await toggleAvailability()
+    setIsToggling(false)
+  }
 
   return (
     <View className="flex-row items-center justify-between px-8 pb-4 pt-8">
@@ -22,9 +31,10 @@ const OnlineToggle = () => {
       </View>
       <Switch
         value={isOnline}
-        onValueChange={setIsOnline}
+        onValueChange={handleToggle}
         trackColor={{ false: Colours.secondary, true: Colours.primary }}
         thumbColor="white"
+        disabled={!user || isToggling}
       />
     </View>
   )

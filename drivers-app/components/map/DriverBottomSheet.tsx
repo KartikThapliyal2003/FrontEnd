@@ -1,13 +1,21 @@
 import { Colours } from "@/constants/colours"
-import { Ionicons } from "@expo/vector-icons"
 import BottomSheet, {
   BottomSheetView,
   BottomSheetFlatList,
 } from "@gorhom/bottom-sheet"
 import React, { useCallback, useMemo } from "react"
 import { Text, TouchableOpacity, View } from "react-native"
-import { EmptyState } from "./EmptyState"
 import type { NearbyRide } from "@/types/ride-types"
+import {
+  Banknote,
+  Car,
+  Clock,
+  Locate,
+  Ruler,
+  Star,
+  User,
+} from "lucide-react-native"
+import EmptyState from "../ui/EmptyState"
 
 type DriverBottomSheetProps = {
   onMyLocationPress: () => void
@@ -40,7 +48,7 @@ const CustomHandle = ({
         }}
         onPress={onMyLocationPress}
       >
-        <Ionicons name="locate" size={24} color={Colours.primary} />
+        <Locate size={24} color={Colours.primary} />
       </TouchableOpacity>
     </View>
   )
@@ -80,7 +88,7 @@ const RideCard = ({
         <View className="flex-row justify-between items-start mb-4">
           <View className="flex-1 flex-row items-center">
             <View className="w-12 h-12 bg-primary/10 rounded-full items-center justify-center">
-              <Ionicons name="person" size={24} color={Colours.primary} />
+              <User size={24} color={Colours.primary} />
             </View>
             <View className="ml-3 flex-1">
               <Text className="font-pbold text-lg text-textSecondary">
@@ -88,7 +96,7 @@ const RideCard = ({
               </Text>
               <View className="flex-row items-center">
                 <View className="flex-row items-center bg-yellow-50 px-2 py-1 rounded-full">
-                  <Ionicons name="star" size={14} color="#FFB800" />
+                  <Star fill="#ca8a04" size={14} color="#FFB800" />
                   <Text className="text-xs font-pmedium text-yellow-600 ml-1">
                     {ride.rider.rating}
                   </Text>
@@ -144,39 +152,27 @@ const RideCard = ({
 
         {/* Trip Metrics with Enhanced Visual Design */}
         <View className="flex-row justify-between items-center">
-          <View className="items-center flex-1 p-3 bg-gray-50 rounded-xl mr-2">
-            <Ionicons
-              name="speedometer-outline"
-              size={20}
-              color={Colours.textPrimary}
-            />
-            <Text className="text-xs font-pmedium text-textPrimary mt-1">
+          <View className="flex-col gap-1 items-center flex-1 p-3 bg-gray-50 rounded-xl mr-2">
+            <Ruler size={20} color={Colours.textPrimary} />
+            <Text className="text-xs font-pmedium text-textPrimary">
               Distance
             </Text>
             <Text className="font-pbold text-textSecondary">
               {ride.distance}
             </Text>
           </View>
-          <View className="items-center flex-1 p-3 bg-gray-50 rounded-xl mr-2">
-            <Ionicons
-              name="time-outline"
-              size={20}
-              color={Colours.textPrimary}
-            />
-            <Text className="text-xs font-pmedium text-textPrimary mt-1">
+          <View className="flex-col gap-1 items-center flex-1 p-3 bg-gray-50 rounded-xl mr-2">
+            <Clock size={20} color={Colours.textPrimary} />
+            <Text className="text-xs font-pmedium text-textPrimary">
               Duration
             </Text>
             <Text className="font-pbold text-textSecondary">
               {ride.duration}
             </Text>
           </View>
-          <View className="items-center flex-1 p-3 bg-gray-50 rounded-xl">
-            <Ionicons
-              name="cash-outline"
-              size={20}
-              color={Colours.textPrimary}
-            />
-            <Text className="text-xs font-pmedium text-textPrimary mt-1">
+          <View className="iflex-col gap-1 items-center flex-1 p-3 bg-gray-50 rounded-xl">
+            <Banknote size={20} color={Colours.textPrimary} />
+            <Text className="text-xs font-pmedium text-textPrimary">
               Earning
             </Text>
             <Text className="font-pbold text-textSecondary">
@@ -255,7 +251,11 @@ const DriverBottomSheet = ({
           Nearby Rides
         </Text>
         {nearbyRides.length === 0 ? (
-          <EmptyState />
+          <EmptyState
+            icon={Car}
+            title="No nearby rides"
+            description="There are no ride requests in your area at the moment"
+          />
         ) : (
           <BottomSheetFlatList
             data={nearbyRides}
