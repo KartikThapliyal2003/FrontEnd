@@ -2,6 +2,7 @@ import { AUTH, DRIVER } from "@/constants/endpoints"
 import * as SecureStore from "expo-secure-store"
 import api from "./api"
 import { DriverType } from "@/types/context-types"
+import { supabase } from "./supabase"
 
 export type AuthResponse = {
   access_token: string
@@ -128,5 +129,22 @@ export const isAuthenticated = async () => {
     return !!token
   } catch (error) {
     return false
+  }
+}
+
+// Function to update driver availability status
+export const updateDriverAvailability = async (
+  driverId: string,
+  isAvailable: boolean
+) => {
+  try {
+    const { error } = await supabase
+      .from("drivers")
+      .update({ is_available: isAvailable })
+      .eq("driver_id", driverId)
+
+    if (error) throw error
+  } catch (error) {
+    throw error
   }
 }

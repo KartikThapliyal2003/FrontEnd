@@ -8,6 +8,7 @@ export interface UserContextType {
   fetchUser: () => Promise<void>
   logoutUser: () => Promise<void>
   isAuthenticated: boolean
+  toggleAvailability: () => Promise<void>
 }
 
 interface UserType {

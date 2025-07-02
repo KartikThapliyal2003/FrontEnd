@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from "react"
-import { useRouter } from "expo-router"
 import { useUserContext } from "@/context/userContextProvider"
 
 import TopHeader from "@/components/home/TopHeader"
@@ -7,7 +6,6 @@ import AppLayout from "@/components/ui/AppLayout"
 import RideHistory from "@/components/home/RideHistory"
 import OnlineToggle from "@/components/home/OnlineToggle"
 import TodaySummary from "@/components/home/TodaySummary"
-import { Colours } from "@/constants/colours"
 
 const demoTransactions = [
   {
@@ -24,6 +22,11 @@ const demoTransactions = [
 
 export default function Home() {
   const { user } = useUserContext()
+  const [isOnline, setIsOnline] = useState(user?.is_available!)
+
+  const toggleOnlineStatus = async () => {
+    setIsOnline(!isOnline)
+  }
 
   return (
     <AppLayout statusBarColor="white" statusBarStyle="dark">
