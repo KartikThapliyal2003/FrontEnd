@@ -1,7 +1,9 @@
 import { Colours } from "@/constants/colours"
 import { useUserContext } from "@/context/userContextProvider"
-import { Switch, Text, View } from "react-native"
+import { Alert, Switch, Text, View } from "react-native"
 import { useState } from "react"
+import * as Location from "expo-location"
+import { showSuccessToast, showErrorToast } from "@/utils/toast"
 
 const OnlineToggle = () => {
   const { user, toggleAvailability } = useUserContext()
@@ -9,9 +11,43 @@ const OnlineToggle = () => {
   const isOnline = user?.is_available ?? false
 
   const handleToggle = async () => {
+    if (isToggling) return
+    
     setIsToggling(true)
-    await toggleAvailability()
-    setIsToggling(false)
+    
+    // If trying to go online, check location permissions first
+    if (!isOnline) {
+      try {
+        // Request location permissions
+        const { status } = await Location.requestForegroundPermissionsAsync()
+        
+        // If permission denied, show alert and don't toggle
+        if (status !== 'granted') {
+          Alert.alert(
+            "Location Permission Required",
+            "You need to enable location services to go online and receive ride requests.",
+            [{ text: "OK" }]
+          )
+          setIsToggling(false)
+          return
+        }
+        
+        // Permission granted, toggle availability
+        await toggleAvailability()
+        showSuccessToast("You're now online", "You can now receive ride requests")
+        
+      } catch (error) {
+        console.error("Error checking location permissions:", error)
+        showErrorToast("Location Error", "Unable to access your location permissions")
+      } finally {
+        setIsToggling(false)
+      }
+    } else {
+      // If going offline, no need to check location
+      await toggleAvailability()
+      showSuccessToast("You're now offline", "You won't receive any ride requests")
+      setIsToggling(false)
+    }
   }
 
   return (

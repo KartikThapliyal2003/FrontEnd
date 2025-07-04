@@ -56,7 +56,10 @@ export const updateUserProfile = async (data: {
   address?: string
 }) => {
   try {
-    const response = await api.post<DriverType>(DRIVER.PROFILE, data)
+    console.log("A1")
+    console.log(data)
+    const response = await api.post<DriverType>(AUTH.PROFILE, {...data, isDriver: true})
+    console.log("A2")
     return response.data
   } catch (error) {
     throw error
@@ -141,6 +144,26 @@ export const updateDriverAvailability = async (
     const { error } = await supabase
       .from("drivers")
       .update({ is_available: isAvailable })
+      .eq("driver_id", driverId)
+
+    if (error) throw error
+  } catch (error) {
+    throw error
+  }
+}
+
+// Function to update driver location
+export const updateDriverLocation = async (
+  driverId: string,
+  location: { latitude: number; longitude: number }
+) => {
+  try {
+    const { error } = await supabase
+      .from("drivers")
+      .update({
+        current_location: `(${location.longitude},${location.latitude})`,
+        updated_at: new Date().toISOString()
+      })
       .eq("driver_id", driverId)
 
     if (error) throw error

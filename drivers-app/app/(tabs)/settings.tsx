@@ -14,15 +14,17 @@ import { Colours } from "@/constants/colours"
 import SettingsItem from "@/components/settings/SettingsItem"
 import ProfileHeader from "@/components/settings/ProfileHeader"
 import { SettingItemType } from "@/types/component-types"
+import { useRouter } from "expo-router"
 
 const SettingsScreen = () => {
   const { user } = useUserContext()
+  const router = useRouter()
   const settingsItems: SettingItemType[] = [
     {
       id: "profile",
       icon: User,
       title: "Profile",
-      onPress: () => console.log("Profile pressed"),
+      onPress: () => router.push("/profile"),
     },
     {
       id: "language",
@@ -62,11 +64,16 @@ const SettingsScreen = () => {
         </Text>
       </View>
 
-      <ProfileHeader
-        name={user?.users.name!}
-        avatar={user?.users.profile_picture}
-        phone={user?.users.phone!}
-      />
+      <TouchableOpacity 
+        activeOpacity={0.9} 
+        onPress={() => router.push("/profile")}
+      >
+        <ProfileHeader
+          name={user?.users.name!}
+          avatar={user?.users.profile_picture}
+          phone={user?.users.phone!}
+        />
+      </TouchableOpacity>
 
       {/* App Settings Section */}
       <View className="mb-6">

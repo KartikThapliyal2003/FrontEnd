@@ -27,7 +27,7 @@ const TopHeader = ({
             <Text className="text-yellow-400 font-pbold mr-1 pt-1">
               {rating}
             </Text>
-            <AntDesign name="star" size={16} color="#FFD700" />
+            <AntDesign name="star" size={16} color={Colours.accent} />
           </View>
           <Text className="text-textPrimary font-pbold text-4xl">{name}</Text>
           <Text className="text-textPrimary/70 font-pmedium text-sm uppercase">

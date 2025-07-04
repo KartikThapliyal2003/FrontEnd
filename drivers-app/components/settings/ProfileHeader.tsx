@@ -1,6 +1,6 @@
-import { Text, View } from "react-native"
+import { Text, View, TouchableOpacity } from "react-native"
 import UserAvatar from "../ui/UserAvatar"
-import { ChevronRight, PencilIcon } from "lucide-react-native"
+import { ChevronRight, Edit2 } from "lucide-react-native"
 import { Colours } from "@/constants/colours"
 
 const ProfileHeader = ({
@@ -26,7 +26,9 @@ const ProfileHeader = ({
             {formatPhone(phone)}
           </Text>
         </View>
-        <PencilIcon size={20} color={Colours.textPrimary} />
+        <View className="bg-primary/10 p-2 rounded-full">
+          <Edit2 size={20} color={Colours.primary} />
+        </View>
       </View>
     </View>
   )

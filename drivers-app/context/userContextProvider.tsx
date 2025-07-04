@@ -3,11 +3,13 @@ import {
   isAuthenticated,
   logout,
   updateDriverAvailability,
+  updateDriverLocation,
 } from "@/lib/auth"
 import { UserContextType, DriverType } from "@/types/context-types"
 import { showErrorToast } from "@/utils/toast"
 import { AxiosError } from "axios"
-import React, { createContext, useContext, useEffect, useState } from "react"
+import React, { createContext, useContext, useEffect, useState, useRef } from "react"
+import * as Location from "expo-location"
 
 type UserProviderPropType = {
   children: React.ReactNode
@@ -27,6 +29,7 @@ export const UserProvider = ({ children }: UserProviderPropType) => {
   const [user, setUser] = useState<DriverType | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [isUserAuthenticated, setIsUserAuthenticated] = useState(false)
+  const locationSubscription = useRef<Location.LocationSubscription | null>(null)
 
   // Fetch user data from the backend
   const fetchUser = async () => {
@@ -83,6 +86,57 @@ export const UserProvider = ({ children }: UserProviderPropType) => {
     }
   }
 
+  // Start location tracking and update driver's location in the database
+  const startLocationTracking = async () => {
+    try {
+      // Check if we already have a subscription
+      if (locationSubscription.current) {
+        return
+      }
+
+      // Request permissions first
+      const { status } = await Location.requestForegroundPermissionsAsync()
+      if (status !== 'granted') {
+        console.error("Location permission denied")
+        return
+      }
+
+      // Start watching position
+      const subscription = await Location.watchPositionAsync(
+        {
+          accuracy: Location.Accuracy.Balanced,
+          distanceInterval: 10, // Update every 10 meters
+          timeInterval: 3000,   // Or at least every 5 seconds
+        },
+        async (location) => {
+          if (user?.driver_id) {
+            try {
+              // Update location in database
+              await updateDriverLocation(user.driver_id, {
+                latitude: location.coords.latitude,
+                longitude: location.coords.longitude,
+              })
+            } catch (error) {
+              console.error("Error updating driver location:", error)
+            }
+          }
+        }
+      )
+
+      locationSubscription.current = subscription
+    } catch (error) {
+      console.error("Error starting location tracking:", error)
+    }
+  }
+
+  // Stop location tracking
+  const stopLocationTracking = () => {
+    if (locationSubscription.current) {
+      locationSubscription.current.remove()
+      locationSubscription.current = null
+    }
+  }
+
   const toggleAvailability = async () => {
     if (!user) return
 
@@ -91,6 +145,14 @@ export const UserProvider = ({ children }: UserProviderPropType) => {
       setUser((prev) => (prev ? { ...prev, is_available: newStatus } : null))
 
       await updateDriverAvailability(user.driver_id, newStatus)
+      
+      // Start or stop location tracking based on availability status
+      if (newStatus) {
+        console.log("Updating now")
+        await startLocationTracking()
+      } else {
+        stopLocationTracking()
+      }
     } catch (error) {
       setUser((prev) =>
         prev ? { ...prev, is_available: !prev.is_available } : null
@@ -99,6 +161,22 @@ export const UserProvider = ({ children }: UserProviderPropType) => {
       showErrorToast("Update Error", "Failed to update availability status")
     }
   }
+
+  // Clean up location subscription when component unmounts
+  useEffect(() => {
+    return () => {
+      if (locationSubscription.current) {
+        locationSubscription.current.remove()
+      }
+    }
+  }, [])
+
+  // Start location tracking if user is already available
+  useEffect(() => {
+    if (user?.is_available) {
+      startLocationTracking()
+    }
+  }, [user])
 
   // Check authentication and fetch user data on initial load
   useEffect(() => {
