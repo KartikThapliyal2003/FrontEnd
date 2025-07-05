@@ -18,6 +18,7 @@ export const DRIVER = {
 export const RIDES = {
   TODAY: "/rides/driver/today",
   ALL: "/rides",
+  ACCEPT: (id: string) => `/rides/${id}/accept`,
 } as const
 
 export const MAPS = {

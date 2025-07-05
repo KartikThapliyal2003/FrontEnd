@@ -1,4 +1,4 @@
-import { MAPS } from "@/constants/endpoints"
+import { MAPS, RIDES } from "@/constants/endpoints"
 import api from "@/lib/api"
 
 // Types
@@ -48,10 +48,18 @@ export const getRouteDetails = async (
 ) => {
   const response = await api.get(MAPS.DIRECTIONS, {
     params: {
-      origin,
-      destination,
+      'origin[latitude]': origin.latitude,
+      'origin[longitude]': origin.longitude,
+      'destination[latitude]': destination.latitude,
+      'destination[longitude]': destination.longitude,
     },
   })
+  return response.data
+}
+
+// Accept a ride
+export const acceptRide = async (rideId: string) => {
+  const response = await api.put(RIDES.ACCEPT(rideId))
   return response.data
 }
 

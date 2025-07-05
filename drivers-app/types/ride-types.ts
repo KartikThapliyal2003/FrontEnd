@@ -39,6 +39,14 @@ export type NearbyRide = {
   id: string
   pickupAddress: string
   dropoffAddress: string
+  pickupLocation: {
+    latitude: number
+    longitude: number
+  }
+  dropoffLocation: {
+    latitude: number
+    longitude: number
+  }
   distance: string
   duration: string
   fare: number
@@ -52,6 +60,11 @@ export type NearbyRide = {
     base: number
     distance: number
     total: number
+  }
+  routeToPickup?: {
+    distance: string
+    duration: string
+    polyline: string
   }
 }
 

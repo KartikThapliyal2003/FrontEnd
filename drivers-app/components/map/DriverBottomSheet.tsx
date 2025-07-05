@@ -14,6 +14,7 @@ import {
   Ruler,
   Star,
   User,
+  Navigation,
 } from "lucide-react-native"
 import EmptyState from "../ui/EmptyState"
 
@@ -25,6 +26,9 @@ type DriverBottomSheetProps = {
   selectedRideId?: string | null
   onRideSelect?: (rideId: string) => void
   isLoading?: boolean
+  acceptedRides?: Set<string>
+  onOpenNavigation?: (rideId: string) => void
+  currentAcceptedRide?: NearbyRide | null
 }
 
 const CustomHandle = ({
@@ -60,11 +64,15 @@ const RideCard = ({
   onAccept,
   isSelected,
   onSelect,
+  isAccepted,
+  onOpenNavigation,
 }: {
   ride: NearbyRide
   onAccept: (id: string) => void
   isSelected: boolean
   onSelect: () => void
+  isAccepted?: boolean
+  onOpenNavigation?: (rideId: string) => void
 }) => {
   return (
     <View
@@ -108,19 +116,38 @@ const RideCard = ({
               </View>
             </View>
           </View>
-          <TouchableOpacity
-            onPress={() => onAccept(ride.id)}
-            className="bg-primary px-6 py-3 rounded-xl"
-            style={{
-              shadowColor: Colours.primary,
-              shadowOffset: { width: 0, height: 4 },
-              shadowOpacity: 0.2,
-              shadowRadius: 8,
-              elevation: 4,
-            }}
-          >
-            <Text className="text-white font-pbold">Accept</Text>
-          </TouchableOpacity>
+          {isAccepted ? (
+            <TouchableOpacity
+              onPress={() => onOpenNavigation?.(ride.id)}
+              className="bg-green-600 px-6 py-3 rounded-xl"
+              style={{
+                shadowColor: "#059669",
+                shadowOffset: { width: 0, height: 4 },
+                shadowOpacity: 0.2,
+                shadowRadius: 8,
+                elevation: 4,
+              }}
+            >
+              <View className="flex-row items-center">
+                <Navigation size={16} color="white" />
+                <Text className="text-white font-pbold ml-2">Navigation</Text>
+              </View>
+            </TouchableOpacity>
+          ) : (
+            <TouchableOpacity
+              onPress={() => onAccept(ride.id)}
+              className="bg-primary px-6 py-3 rounded-xl"
+              style={{
+                shadowColor: Colours.primary,
+                shadowOffset: { width: 0, height: 4 },
+                shadowOpacity: 0.2,
+                shadowRadius: 8,
+                elevation: 4,
+              }}
+            >
+              <Text className="text-white font-pbold">Accept</Text>
+            </TouchableOpacity>
+          )}
         </View>
 
         {/* Route Details with Enhanced Visual Hierarchy */}
@@ -151,12 +178,41 @@ const RideCard = ({
           </View>
         </View>
 
+        {/* Route to Pickup Information - Only show when ride is selected */}
+        {isSelected && ride.routeToPickup && (
+          <View className="bg-blue-50 p-4 rounded-xl mb-4 border border-blue-200">
+            <Text className="text-sm font-pmedium text-blue-800 mb-2">
+              Route to Pickup
+            </Text>
+            <View className="flex-row justify-between items-center">
+              <View className="flex-col gap-1 items-center flex-1 p-3 bg-white rounded-xl mr-2">
+                <Ruler size={20} color={Colours.textPrimary} />
+                <Text className="text-xs font-pmedium text-textPrimary">
+                  Distance
+                </Text>
+                <Text className="font-pbold text-blue-800">
+                  {ride.routeToPickup.distance}
+                </Text>
+              </View>
+              <View className="flex-col gap-1 items-center flex-1 p-3 bg-white rounded-xl">
+                <Clock size={20} color={Colours.textPrimary} />
+                <Text className="text-xs font-pmedium text-textPrimary">
+                  Duration
+                </Text>
+                <Text className="font-pbold text-blue-800">
+                  {ride.routeToPickup.duration}
+                </Text>
+              </View>
+            </View>
+          </View>
+        )}
+
         {/* Trip Metrics with Enhanced Visual Design */}
         <View className="flex-row justify-between items-center">
           <View className="flex-col gap-1 items-center flex-1 p-3 bg-gray-50 rounded-xl mr-2">
             <Ruler size={20} color={Colours.textPrimary} />
             <Text className="text-xs font-pmedium text-textPrimary">
-              Distance
+              Trip Distance
             </Text>
             <Text className="font-pbold text-textSecondary">
               {ride.distance}
@@ -165,13 +221,13 @@ const RideCard = ({
           <View className="flex-col gap-1 items-center flex-1 p-3 bg-gray-50 rounded-xl mr-2">
             <Clock size={20} color={Colours.textPrimary} />
             <Text className="text-xs font-pmedium text-textPrimary">
-              Duration
+              Trip Duration
             </Text>
             <Text className="font-pbold text-textSecondary">
               {ride.duration}
             </Text>
           </View>
-          <View className="iflex-col gap-1 items-center flex-1 p-3 bg-gray-50 rounded-xl">
+          <View className="flex-col gap-1 items-center flex-1 p-3 bg-gray-50 rounded-xl">
             <Banknote size={20} color={Colours.textPrimary} />
             <Text className="text-xs font-pmedium text-textPrimary">
               Earning
@@ -219,6 +275,9 @@ const DriverBottomSheet = ({
   selectedRideId,
   onRideSelect = () => {},
   isLoading = false,
+  acceptedRides = new Set(),
+  onOpenNavigation = () => {},
+  currentAcceptedRide = null,
 }: DriverBottomSheetProps) => {
   const snapPoints = useMemo(() => ["15%", "75%"], [])
 
@@ -229,9 +288,11 @@ const DriverBottomSheet = ({
         onAccept={onAcceptRide}
         isSelected={selectedRideId === item.id}
         onSelect={() => onRideSelect(item.id)}
+        isAccepted={acceptedRides.has(item.id)}
+        onOpenNavigation={onOpenNavigation}
       />
     ),
-    [onAcceptRide, selectedRideId, onRideSelect]
+    [onAcceptRide, selectedRideId, onRideSelect, acceptedRides, onOpenNavigation]
   )
 
   return (
@@ -249,30 +310,50 @@ const DriverBottomSheet = ({
       }}
     >
       <BottomSheetView className="flex-1 px-4">
-        <Text className="text-lg font-pbold text-textSecondary mb-4">
-          Nearby Rides
-        </Text>
-        {isLoading ? (
-          <View className="flex-1 justify-center items-center">
-            <ActivityIndicator size="large" color={Colours.primary} />
-            <Text className="mt-4 text-textSecondary font-pmedium">
-              Finding nearby rides...
+        {currentAcceptedRide ? (
+          // Show accepted ride details
+          <View className="flex-1">
+            <Text className="text-lg font-pbold text-textSecondary mb-4">
+              Accepted Ride
             </Text>
+            <RideCard
+              ride={currentAcceptedRide}
+              onAccept={() => {}} // No-op since already accepted
+              isSelected={false}
+              onSelect={() => {}}
+              isAccepted={true}
+              onOpenNavigation={onOpenNavigation}
+            />
           </View>
-        ) : nearbyRides.length === 0 ? (
-          <EmptyState
-            icon={Car}
-            title="No nearby rides"
-            description="There are no ride requests in your area at the moment"
-          />
         ) : (
-          <BottomSheetFlatList
-            data={nearbyRides}
-            renderItem={renderRide}
-            keyExtractor={(item) => item.id}
-            showsVerticalScrollIndicator={false}
-            contentContainerStyle={{ paddingBottom: 20 }}
-          />
+          // Show nearby rides
+          <>
+            <Text className="text-lg font-pbold text-textSecondary mb-4">
+              Nearby Rides
+            </Text>
+            {isLoading ? (
+              <View className="flex-1 justify-center items-center">
+                <ActivityIndicator size="large" color={Colours.primary} />
+                <Text className="mt-4 text-textSecondary font-pmedium">
+                  Finding nearby rides...
+                </Text>
+              </View>
+            ) : nearbyRides.length === 0 ? (
+              <EmptyState
+                icon={Car}
+                title="No nearby rides"
+                description="There are no ride requests in your area at the moment"
+              />
+            ) : (
+              <BottomSheetFlatList
+                data={nearbyRides}
+                renderItem={renderRide}
+                keyExtractor={(item) => item.id}
+                showsVerticalScrollIndicator={false}
+                contentContainerStyle={{ paddingBottom: 20 }}
+              />
+            )}
+          </>
         )}
       </BottomSheetView>
     </BottomSheet>

@@ -5,8 +5,6 @@ import { router } from "expo-router"
 import React, { useEffect } from "react"
 import { ActivityIndicator, Text, View } from "react-native"
 
-const Tab = createBottomTabNavigator()
-
 // Import screens
 import Home from "./home"
 import NotificationsScreen from "./notifications"
@@ -14,6 +12,8 @@ import SettingsScreen from "./settings"
 import TripsScreen from "./trips"
 import { Bell, Bolt, CarFront, Gauge, MapPin } from "lucide-react-native"
 import Map from "./map"
+
+const Tab = createBottomTabNavigator()
 
 const TabsLayout = () => {
   const { user, isLoading, isAuthenticated } = useUserContext()
