@@ -15,6 +15,11 @@ export const DRIVER = {
   VEHICLES: "/drivers/vehicles",
 } as const
 
+export const RIDES = {
+  TODAY: "/rides/driver/today",
+  ALL: "/rides",
+} as const
+
 export const MAPS = {
   AUTOCOMPLETE: "/maps/places/autocomplete",
   GEOCODE: "/maps/geocode",

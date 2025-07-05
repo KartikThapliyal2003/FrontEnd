@@ -54,3 +54,29 @@ export type NearbyRide = {
     total: number
   }
 }
+
+export type ApiRide = {
+  ride_id: string
+  user_id: string
+  driver_id: string
+  vehicle_id: string
+  pickup_location: string
+  dropoff_location: string
+  pickup_address: string
+  dropoff_address: string
+  request_time: string
+  pickup_time: string | null
+  dropoff_time: string | null
+  status: "requested" | "accepted" | "in_progress" | "completed" | "cancelled"
+  base_fare: number
+  distance_fare: number
+  total_fare: number
+  distance: number
+  created_at: string
+  updated_at: string
+  user?: {
+    name: string
+    profile_picture?: string
+    rating?: number
+  }
+}

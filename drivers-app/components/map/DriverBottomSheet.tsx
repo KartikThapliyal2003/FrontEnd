@@ -4,7 +4,7 @@ import BottomSheet, {
   BottomSheetFlatList,
 } from "@gorhom/bottom-sheet"
 import React, { useCallback, useMemo } from "react"
-import { Text, TouchableOpacity, View } from "react-native"
+import { Text, TouchableOpacity, View, ActivityIndicator } from "react-native"
 import type { NearbyRide } from "@/types/ride-types"
 import {
   Banknote,
@@ -24,6 +24,7 @@ type DriverBottomSheetProps = {
   onAcceptRide?: (rideId: string) => void
   selectedRideId?: string | null
   onRideSelect?: (rideId: string) => void
+  isLoading?: boolean
 }
 
 const CustomHandle = ({
@@ -217,6 +218,7 @@ const DriverBottomSheet = ({
   onAcceptRide = () => {},
   selectedRideId,
   onRideSelect = () => {},
+  isLoading = false,
 }: DriverBottomSheetProps) => {
   const snapPoints = useMemo(() => ["15%", "75%"], [])
 
@@ -250,7 +252,14 @@ const DriverBottomSheet = ({
         <Text className="text-lg font-pbold text-textSecondary mb-4">
           Nearby Rides
         </Text>
-        {nearbyRides.length === 0 ? (
+        {isLoading ? (
+          <View className="flex-1 justify-center items-center">
+            <ActivityIndicator size="large" color={Colours.primary} />
+            <Text className="mt-4 text-textSecondary font-pmedium">
+              Finding nearby rides...
+            </Text>
+          </View>
+        ) : nearbyRides.length === 0 ? (
           <EmptyState
             icon={Car}
             title="No nearby rides"

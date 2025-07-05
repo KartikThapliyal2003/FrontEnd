@@ -1,25 +1,64 @@
-import React from "react"
-import { View, Text, TouchableOpacity, FlatList } from "react-native"
-import { Ionicons } from "@expo/vector-icons"
+import React, { useEffect, useState } from "react"
+import { View, Text, TouchableOpacity, FlatList, ActivityIndicator } from "react-native"
 import { Colours } from "@/constants/colours"
 import RideCard from "./RideCard"
-
-type Transaction = {
-  id: string
-  riderName: string
-  pickupLocation: string
-  dropLocation: string
-  amount: string
-  time: string
-  distance: string
-}
+import { ApiRide, Ride } from "@/types/ride-types"
 
 type RideHistoryProps = {
-  transactions: Transaction[]
   onViewAll?: () => void
+  rides: ApiRide[]
+  isLoading: boolean
 }
 
-const RideHistory = ({ transactions, onViewAll }: RideHistoryProps) => {
+const RideHistory = ({ onViewAll, rides, isLoading }: RideHistoryProps) => {
+  const [transactions, setTransactions] = useState<Ride[]>([])
+
+  useEffect(() => {
+    if (!isLoading && rides.length > 0) {
+      // Transform API response to match our Ride type
+      const formattedRides = rides.map((ride: ApiRide) => ({
+        id: ride.ride_id,
+        riderName: ride.user?.name || "Rider",
+        pickupLocation: ride.pickup_address,
+        dropLocation: ride.dropoff_address,
+        amount: `₹${ride.total_fare}`,
+        time: formatTime(ride.request_time),
+        distance: ride.distance.toString(),
+        status: mapApiStatusToRideStatus(ride.status)
+      }))
+      
+      setTransactions(formattedRides)
+    }
+  }, [rides, isLoading])
+
+  // Helper function to map API status to our Ride status
+  const mapApiStatusToRideStatus = (status: ApiRide['status']): Ride['status'] => {
+    if (status === 'completed') return 'completed'
+    if (status === 'cancelled') return 'cancelled'
+    return 'ongoing' // For 'requested', 'accepted', 'in_progress'
+  }
+
+  // Helper function to format time
+  const formatTime = (timestamp: string) => {
+    if (!timestamp) return ""
+    
+    const date = new Date(timestamp)
+    const today = new Date()
+    const isToday = date.toDateString() === today.toDateString()
+    
+    const hours = date.getHours()
+    const minutes = date.getMinutes()
+    const ampm = hours >= 12 ? 'pm' : 'am'
+    const formattedHours = hours % 12 || 12
+    const formattedMinutes = minutes < 10 ? `0${minutes}` : minutes
+    
+    if (isToday) {
+      return `Today, ${formattedHours}:${formattedMinutes} ${ampm}`
+    } else {
+      return `${date.toLocaleDateString()}, ${formattedHours}:${formattedMinutes} ${ampm}`
+    }
+  }
+
   return (
     <View className="rounded-3xl p-4 pt-0 mb-4">
       <View className="bg-white rounded-3xl p-6">
@@ -32,7 +71,11 @@ const RideHistory = ({ transactions, onViewAll }: RideHistoryProps) => {
           )}
         </View>
 
-        {transactions.length > 0 ? (
+        {isLoading ? (
+          <View className="py-8 items-center">
+            <ActivityIndicator size="large" color={Colours.primary} />
+          </View>
+        ) : transactions.length > 0 ? (
           <FlatList
             data={transactions}
             keyExtractor={(item) => item.id}

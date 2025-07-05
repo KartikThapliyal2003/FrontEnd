@@ -75,10 +75,10 @@ const TabsLayout = () => {
         }}
       />
       <Tab.Screen
-        name="trips"
+        name="rides"
         component={TripsScreen}
         options={{
-          tabBarLabel: "Trips",
+          tabBarLabel: "Rides",
           tabBarIcon: ({ color, size }) => (
             <CarFront size={size} color={color} />
           ),

@@ -1,4 +1,4 @@
-import { AUTH, DRIVER } from "@/constants/endpoints"
+import { AUTH, DRIVER, RIDES } from "@/constants/endpoints"
 import * as SecureStore from "expo-secure-store"
 import api from "./api"
 import { DriverType } from "@/types/context-types"
@@ -168,6 +168,39 @@ export const updateDriverLocation = async (
 
     if (error) throw error
   } catch (error) {
+    throw error
+  }
+}
+
+// Function to get today's rides for a driver
+export const getTodayRides = async (status?: string) => {
+  try {
+    const params = status ? { status } : {}
+    const response = await api.get(RIDES.TODAY, { params })
+    return response.data
+  } catch (error) {
+    console.error("Error fetching today's rides:", error)
+    throw error
+  }
+}
+
+// Function to get all rides for a driver
+export const getAllRides = async (status?: string) => {
+  try {
+    const params = status ? { status } : {}
+    const response = await api.get(RIDES.ALL, { params })
+    return response.data
+  } catch (error) {
+    console.error("Error fetching all rides:", error)
+    throw error
+  }
+}
+export const getRideById = async (rideId: string) => {
+  try {
+    const response = await api.get(RIDES.ALL + "/" + rideId)
+    return response.data
+  } catch (error) {
+    console.error("Error fetching ride by id:", error)
     throw error
   }
 }

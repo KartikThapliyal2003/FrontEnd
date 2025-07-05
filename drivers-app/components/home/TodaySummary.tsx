@@ -1,6 +1,40 @@
-import { Text, TouchableOpacity, View } from "react-native"
+import { Text, TouchableOpacity, View, ActivityIndicator } from "react-native"
+import { useEffect, useState } from "react"
+import { ApiRide } from "@/types/ride-types"
+import { Colours } from "@/constants/colours"
 
-const TodaySummary = () => {
+type SummaryData = {
+  earnings: number
+  rides: number
+  distance: number
+}
+
+type TodaySummaryProps = {
+  rides: ApiRide[]
+  isLoading: boolean
+}
+
+const TodaySummary = ({ rides, isLoading }: TodaySummaryProps) => {
+  const [summaryData, setSummaryData] = useState<SummaryData>({
+    earnings: 0,
+    rides: 0,
+    distance: 0,
+  })
+
+  useEffect(() => {
+    if (!isLoading && rides.length > 0) {
+      // Calculate summary data from rides
+      const totalEarnings = rides.reduce((sum: number, ride: ApiRide) => sum + (ride.total_fare || 0), 0)
+      const totalDistance = rides.reduce((sum: number, ride: ApiRide) => sum + (ride.distance || 0), 0)
+      
+      setSummaryData({
+        earnings: totalEarnings,
+        rides: rides.length,
+        distance: totalDistance,
+      })
+    }
+  }, [rides, isLoading])
+
   return (
     <View className="p-4">
       <View className=" bg-white p-6 rounded-3xl gap-4">
@@ -15,25 +49,33 @@ const TodaySummary = () => {
         </View>
 
         {/* Summary Cards */}
-        <View className="flex-row justify-between">
-          {/* Earnings Card */}
-          <View className="flex-1 items-center py-2">
-            <Text className="text-textSecondary font-pmedium">Earnings</Text>
-            <Text className="text-gray-900 text-xl font-pbold">₹957</Text>
+        {isLoading ? (
+          <View className="py-4 items-center">
+            <ActivityIndicator size="small" color={Colours.primary} />
           </View>
+        ) : (
+          <View className="flex-row justify-between">
+            {/* Earnings Card */}
+            <View className="flex-1 items-center py-2">
+              <Text className="text-textSecondary font-pmedium">Earnings</Text>
+              <Text className="text-gray-900 text-xl font-pbold">
+                ₹{summaryData.earnings.toFixed(0)}
+              </Text>
+            </View>
 
-          {/* Trips Card */}
-          <View className="flex-1 items-center py-2 border-x-2 border-gray-200">
-            <Text className="text-textSecondary font-pmedium">Rides</Text>
-            <Text className="text-gray-900 text-xl font-pbold">12</Text>
-          </View>
+            {/* Trips Card */}
+            <View className="flex-1 items-center py-2 border-x-2 border-gray-200">
+              <Text className="text-textSecondary font-pmedium">Rides</Text>
+              <Text className="text-gray-900 text-xl font-pbold">{summaryData.rides}</Text>
+            </View>
 
-          {/* Distance Card */}
-          <View className="flex-1 items-center py-2">
-            <Text className="text-textSecondary font-pmedium">Distance</Text>
-            <Text className="text-gray-900 text-xl font-pbold">93.4 km</Text>
+            {/* Distance Card */}
+            <View className="flex-1 items-center py-2">
+              <Text className="text-textSecondary font-pmedium">Distance</Text>
+              <Text className="text-gray-900 text-xl font-pbold">{summaryData.distance.toFixed(1)} km</Text>
+            </View>
           </View>
-        </View>
+        )}
       </View>
     </View>
   )
