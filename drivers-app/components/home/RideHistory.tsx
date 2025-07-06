@@ -21,13 +21,16 @@ const RideHistory = ({ onViewAll, rides, isLoading }: RideHistoryProps) => {
         riderName: ride.user?.name || "Rider",
         pickupLocation: ride.pickup_address,
         dropLocation: ride.dropoff_address,
-        amount: `₹${ride.total_fare}`,
+        amount: `₹${ride.total_fare || 0}`,
         time: formatTime(ride.request_time),
-        distance: ride.distance.toString(),
+        distance: (ride.distance || 0).toString(),
         status: mapApiStatusToRideStatus(ride.status)
       }))
       
       setTransactions(formattedRides)
+    } else if (!isLoading) {
+      // Reset when no rides or loading finished
+      setTransactions([])
     }
   }, [rides, isLoading])
 

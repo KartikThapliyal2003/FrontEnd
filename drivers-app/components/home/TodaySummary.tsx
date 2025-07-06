@@ -12,9 +12,10 @@ type SummaryData = {
 type TodaySummaryProps = {
   rides: ApiRide[]
   isLoading: boolean
+  onViewAll?: () => void
 }
 
-const TodaySummary = ({ rides, isLoading }: TodaySummaryProps) => {
+const TodaySummary = ({ rides, isLoading, onViewAll }: TodaySummaryProps) => {
   const [summaryData, setSummaryData] = useState<SummaryData>({
     earnings: 0,
     rides: 0,
@@ -23,14 +24,22 @@ const TodaySummary = ({ rides, isLoading }: TodaySummaryProps) => {
 
   useEffect(() => {
     if (!isLoading && rides.length > 0) {
-      // Calculate summary data from rides
-      const totalEarnings = rides.reduce((sum: number, ride: ApiRide) => sum + (ride.total_fare || 0), 0)
-      const totalDistance = rides.reduce((sum: number, ride: ApiRide) => sum + (ride.distance || 0), 0)
+      // Calculate summary data from completed rides only
+      const completedRides = rides.filter(ride => ride.status === 'completed')
+      const totalEarnings = completedRides.reduce((sum: number, ride: ApiRide) => sum + (ride.total_fare || 0), 0)
+      const totalDistance = completedRides.reduce((sum: number, ride: ApiRide) => sum + (ride.distance || 0), 0)
       
       setSummaryData({
         earnings: totalEarnings,
-        rides: rides.length,
+        rides: completedRides.length,
         distance: totalDistance,
+      })
+    } else if (!isLoading) {
+      // Reset to zero when no rides or loading finished
+      setSummaryData({
+        earnings: 0,
+        rides: 0,
+        distance: 0,
       })
     }
   }, [rides, isLoading])
@@ -43,9 +52,11 @@ const TodaySummary = ({ rides, isLoading }: TodaySummaryProps) => {
           <Text className="text-primary text-xl font-pbold">
             Today's Summary
           </Text>
-          <TouchableOpacity>
-            <Text className="text-primary font-psemibold">View All</Text>
-          </TouchableOpacity>
+          {onViewAll && (
+            <TouchableOpacity onPress={onViewAll}>
+              <Text className="text-primary font-psemibold">View All</Text>
+            </TouchableOpacity>
+          )}
         </View>
 
         {/* Summary Cards */}

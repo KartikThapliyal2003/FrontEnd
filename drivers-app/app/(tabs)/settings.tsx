@@ -1,12 +1,13 @@
-import React from "react"
-import { View, Text, TouchableOpacity } from "react-native"
+import React, { useState } from "react"
+import { View, Text, TouchableOpacity, Modal } from "react-native"
 import {
-  ArrowLeft,
   User,
   Languages,
   Car,
   FileText,
   Lock,
+  X,
+  FolderOpen,
 } from "lucide-react-native"
 import { useUserContext } from "@/context/userContextProvider"
 import AppLayout from "@/components/ui/AppLayout"
@@ -19,6 +20,8 @@ import { useRouter } from "expo-router"
 const SettingsScreen = () => {
   const { user } = useUserContext()
   const router = useRouter()
+  const [showLanguageModal, setShowLanguageModal] = useState(false)
+  
   const settingsItems: SettingItemType[] = [
     {
       id: "profile",
@@ -27,16 +30,22 @@ const SettingsScreen = () => {
       onPress: () => router.push("/profile"),
     },
     {
-      id: "language",
-      icon: Languages,
-      title: "Language",
-      onPress: () => console.log("Language pressed"),
+      id: "documents",
+      icon: FolderOpen,
+      title: "Documents",
+      onPress: () => router.push("/documents"),
     },
     {
       id: "vehicle",
       icon: Car,
       title: "Vehicle Details",
-      onPress: () => console.log("Vehicle Details pressed"),
+      onPress: () => router.push("/vehicle-details"),
+    },
+    {
+      id: "language",
+      icon: Languages,
+      title: "Language",
+      onPress: () => setShowLanguageModal(true),
     },
     {
       id: "terms",
@@ -81,7 +90,7 @@ const SettingsScreen = () => {
           Account Settings
         </Text>
         <View>
-          {settingsItems.slice(0, 3).map((item, index) => (
+          {settingsItems.slice(0, 4).map((item, index) => (
             <View key={item.id}>
               <SettingsItem item={item} />
             </View>
@@ -95,13 +104,64 @@ const SettingsScreen = () => {
           Legal
         </Text>
         <View>
-          {settingsItems.slice(3, 5).map((item, index) => (
+          {settingsItems.slice(4, 6).map((item, index) => (
             <View key={item.id}>
               <SettingsItem item={item} />
             </View>
           ))}
         </View>
       </View>
+
+      {/* Language Coming Soon Modal */}
+      <Modal
+        visible={showLanguageModal}
+        transparent={true}
+        animationType="fade"
+        onRequestClose={() => setShowLanguageModal(false)}
+      >
+        <View className="flex-1 bg-black/50 justify-center items-center px-6">
+          <View className="bg-white rounded-2xl p-6 w-full max-w-sm">
+            {/* Header */}
+            <View className="flex-row items-center justify-between mb-4">
+              <View className="flex-row items-center">
+                <View className="bg-primary/10 p-2 rounded-full mr-3">
+                  <Languages size={24} color={Colours.primary} />
+                </View>
+                <Text className="text-xl font-pbold text-gray-900">Language</Text>
+              </View>
+              <TouchableOpacity 
+                onPress={() => setShowLanguageModal(false)}
+                className="p-1"
+              >
+                <X size={20} color={Colours.textSecondary} />
+              </TouchableOpacity>
+            </View>
+
+            {/* Content */}
+            <View className="items-center py-6">
+              <View className="bg-gray-50 rounded-full p-4 mb-4">
+                <Languages size={32} color={Colours.textSecondary} />
+              </View>
+              <Text className="text-lg font-pbold text-gray-900 text-center mb-2">
+                Coming Soon!
+              </Text>
+              <Text className="text-gray-600 font-pmedium text-center leading-6">
+                We're working on adding multiple language support to make the app more accessible for drivers.
+              </Text>
+            </View>
+
+            {/* Button */}
+            <TouchableOpacity 
+              onPress={() => setShowLanguageModal(false)}
+              className="bg-primary py-3 rounded-xl mt-4"
+            >
+              <Text className="text-white font-psemibold text-center">
+                Got it
+              </Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
     </AppLayout>
   )
 }

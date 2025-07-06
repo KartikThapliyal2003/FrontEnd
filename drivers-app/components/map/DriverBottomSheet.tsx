@@ -28,7 +28,6 @@ type DriverBottomSheetProps = {
   isLoading?: boolean
   acceptedRides?: Set<string>
   onOpenNavigation?: (rideId: string) => void
-  currentAcceptedRide?: NearbyRide | null
 }
 
 const CustomHandle = ({
@@ -134,19 +133,19 @@ const RideCard = ({
               </View>
             </TouchableOpacity>
           ) : (
-            <TouchableOpacity
-              onPress={() => onAccept(ride.id)}
-              className="bg-primary px-6 py-3 rounded-xl"
-              style={{
-                shadowColor: Colours.primary,
-                shadowOffset: { width: 0, height: 4 },
-                shadowOpacity: 0.2,
-                shadowRadius: 8,
-                elevation: 4,
-              }}
-            >
-              <Text className="text-white font-pbold">Accept</Text>
-            </TouchableOpacity>
+          <TouchableOpacity
+            onPress={() => onAccept(ride.id)}
+            className="bg-primary px-6 py-3 rounded-xl"
+            style={{
+              shadowColor: Colours.primary,
+              shadowOffset: { width: 0, height: 4 },
+              shadowOpacity: 0.2,
+              shadowRadius: 8,
+              elevation: 4,
+            }}
+          >
+            <Text className="text-white font-pbold">Accept</Text>
+          </TouchableOpacity>
           )}
         </View>
 
@@ -277,7 +276,6 @@ const DriverBottomSheet = ({
   isLoading = false,
   acceptedRides = new Set(),
   onOpenNavigation = () => {},
-  currentAcceptedRide = null,
 }: DriverBottomSheetProps) => {
   const snapPoints = useMemo(() => ["15%", "75%"], [])
 
@@ -310,50 +308,30 @@ const DriverBottomSheet = ({
       }}
     >
       <BottomSheetView className="flex-1 px-4">
-        {currentAcceptedRide ? (
-          // Show accepted ride details
-          <View className="flex-1">
-            <Text className="text-lg font-pbold text-textSecondary mb-4">
-              Accepted Ride
+        <Text className="text-lg font-pbold text-textSecondary mb-4">
+          Nearby Rides
+        </Text>
+        {isLoading ? (
+          <View className="flex-1 justify-center items-center">
+            <ActivityIndicator size="large" color={Colours.primary} />
+            <Text className="mt-4 text-textSecondary font-pmedium">
+              Finding nearby rides...
             </Text>
-            <RideCard
-              ride={currentAcceptedRide}
-              onAccept={() => {}} // No-op since already accepted
-              isSelected={false}
-              onSelect={() => {}}
-              isAccepted={true}
-              onOpenNavigation={onOpenNavigation}
-            />
           </View>
+        ) : nearbyRides.length === 0 ? (
+          <EmptyState
+            icon={Car}
+            title="No nearby rides"
+            description="There are no ride requests in your area at the moment"
+          />
         ) : (
-          // Show nearby rides
-          <>
-            <Text className="text-lg font-pbold text-textSecondary mb-4">
-              Nearby Rides
-            </Text>
-            {isLoading ? (
-              <View className="flex-1 justify-center items-center">
-                <ActivityIndicator size="large" color={Colours.primary} />
-                <Text className="mt-4 text-textSecondary font-pmedium">
-                  Finding nearby rides...
-                </Text>
-              </View>
-            ) : nearbyRides.length === 0 ? (
-              <EmptyState
-                icon={Car}
-                title="No nearby rides"
-                description="There are no ride requests in your area at the moment"
-              />
-            ) : (
-              <BottomSheetFlatList
-                data={nearbyRides}
-                renderItem={renderRide}
-                keyExtractor={(item) => item.id}
-                showsVerticalScrollIndicator={false}
-                contentContainerStyle={{ paddingBottom: 20 }}
-              />
-            )}
-          </>
+          <BottomSheetFlatList
+            data={nearbyRides}
+            renderItem={renderRide}
+            keyExtractor={(item) => item.id}
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={{ paddingBottom: 20 }}
+          />
         )}
       </BottomSheetView>
     </BottomSheet>

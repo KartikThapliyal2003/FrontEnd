@@ -1,5 +1,5 @@
 import { AUTH } from "@/constants/endpoints"
-import axios from "axios"
+import axios, { AxiosError } from "axios"
 import * as SecureStore from "expo-secure-store"
 
 // List of public paths that don't require authentication
@@ -107,5 +107,67 @@ api.interceptors.response.use(
     }
   }
 )
+
+// Start ride API function
+export const startRide = async (rideId: string, otp: string) => {
+  try {
+    const response = await api.put(`/rides/${rideId}/start`, {
+      otp: otp
+    })
+    return response.data
+  } catch (error) {
+    if (error instanceof AxiosError) {
+      console.error("Error starting ride:", error.response?.data)
+    }
+    console.error("Error starting ride:", error)
+    throw error
+  }
+}
+
+// Get driver's current ride API function
+export const getDriverCurrentRide = async () => {
+  try {
+    const response = await api.get("/rides/driver/current")
+    return response.data
+  } catch (error: any) {
+    console.error("Error fetching driver current ride:", error)
+    // If no current ride, the API returns null, so we don't throw an error
+    if (error.response?.status === 404) {
+      return null
+    }
+    throw error
+  }
+}
+
+// Generate early end OTP API function
+export const generateEarlyEndOTP = async (rideId: string) => {
+  try {
+    const response = await api.post(`/rides/${rideId}/early-end-otp`)
+    return response.data
+  } catch (error) {
+    if (error instanceof AxiosError) {
+      console.error("Error generating early end OTP:", error.response?.data)
+      throw error
+    }
+    console.error("Error generating early end OTP:", error)
+    throw error
+  }
+}
+
+// Complete ride API function
+export const completeRide = async (rideId: string, earlyEndOTP?: string) => {
+  try {
+    const requestBody = earlyEndOTP ? { early_end_otp: earlyEndOTP } : {}
+    const response = await api.put(`/rides/${rideId}/complete`, requestBody)
+    return response.data
+  } catch (error) {
+    if (error instanceof AxiosError) {
+      console.error("Error completing ride:", error.response?.data)
+      throw error
+    }
+    console.error("Error completing ride:", error)
+    throw error
+  }
+}
 
 export default api

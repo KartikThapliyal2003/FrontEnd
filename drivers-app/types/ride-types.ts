@@ -89,7 +89,36 @@ export type ApiRide = {
   updated_at: string
   user?: {
     name: string
-    profile_picture?: string
-    rating?: number
+    phone: string
+    email: string
+    profilePicture: string
+    status: string
+  }
+}
+
+export type CurrentRide = {
+  ride_id: string
+  user_id: string
+  driver_id: string
+  vehicle_id: string
+  pickup_location: string
+  dropoff_location: string
+  pickup_address: string
+  dropoff_address: string
+  request_time: string
+  pickup_time: string | null
+  status: "accepted" | "in_progress"
+  base_fare: number
+  distance_fare: number
+  total_fare: number
+  distance: number
+  created_at: string
+  updated_at: string
+  user?: {
+    name: string
+    phone: string
+    email: string
+    profilePicture: string
+    status: string
   }
 }

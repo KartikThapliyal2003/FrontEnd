@@ -1,11 +1,12 @@
 import React, { useRef, useState, useEffect, useCallback } from "react"
 import DriverMap from "@/components/map/DriverMap"
 import DriverBottomSheet from "@/components/map/DriverBottomSheet"
+import AcceptedRideView from "@/components/map/AcceptedRideView"
 import { View } from "react-native"
 import MapView from "react-native-maps"
 import BottomSheet from "@gorhom/bottom-sheet"
 import * as Location from "expo-location"
-import { NearbyRide } from "@/types/ride-types"
+import { NearbyRide, CurrentRide } from "@/types/ride-types"
 import { useUserContext } from "@/context/userContextProvider"
 import EmptyState from "@/components/ui/EmptyState"
 import { WifiOff } from "lucide-react-native"
@@ -14,11 +15,66 @@ import AppLayout from "@/components/ui/AppLayout"
 import { supabase } from "@/lib/supabase"
 import haversine from "haversine-distance"
 import { getRouteDetails, acceptRide } from "@/lib/mapFunctions"
+import { updateDriverAvailability } from "@/lib/auth"
 import * as Linking from "expo-linking"
+import { showSuccessToast, showErrorToast } from "@/utils/toast"
 
 const Map = () => {
-  const { user } = useUserContext()
-  const isOnline = user?.is_available ?? false
+  const { user, currentRide, fetchCurrentRide, clearCurrentRide, fetchUser } = useUserContext()
+  const isOnline = user?.is_online ?? false
+  const isAvailable = user?.is_available ?? false
+
+  // Helper function to convert CurrentRide to NearbyRide
+  const convertCurrentRideToNearbyRide = (currentRide: CurrentRide): NearbyRide => {
+    // Parse pickup_location from PostgreSQL point format (x,y) where x is longitude and y is latitude
+    const pickupMatch = currentRide.pickup_location.match(/\(([-\d.]+),([-\d.]+)\)/)
+    const dropoffMatch = currentRide.dropoff_location.match(/\(([-\d.]+),([-\d.]+)\)/)
+    
+    if (!pickupMatch || !dropoffMatch) {
+      throw new Error('Invalid location format')
+    }
+    
+    // PostgreSQL format: (latitude,longitude) - first is latitude, second is longitude
+    const pickupLat = parseFloat(pickupMatch[1])
+    const pickupLng = parseFloat(pickupMatch[2])
+    const dropoffLat = parseFloat(dropoffMatch[1])
+    const dropoffLng = parseFloat(dropoffMatch[2])
+    
+    console.log("Current ride pickup location:", currentRide.pickup_location)
+    console.log("Current ride dropoff location:", currentRide.dropoff_location)
+    console.log("pickupLat:", pickupLat)
+    console.log("pickupLng:", pickupLng)
+    console.log("dropoffLat:", dropoffLat)
+    console.log("dropoffLng:", dropoffLng)
+    
+    return {
+      id: currentRide.ride_id,
+      pickupAddress: currentRide.pickup_address,
+      dropoffAddress: currentRide.dropoff_address,
+      pickupLocation: {
+        latitude: pickupLat,
+        longitude: pickupLng
+      },
+      dropoffLocation: {
+        latitude: dropoffLat,
+        longitude: dropoffLng
+      },
+      distance: `${currentRide.distance.toFixed(1)} km`,
+      duration: `${Math.round(currentRide.distance * 3)} mins`, // Estimate: 3 mins per km
+      fare: currentRide.total_fare,
+      timestamp: new Date(currentRide.request_time),
+      rider: {
+        name: currentRide.user?.name || 'Unknown Rider',
+        rating: 4.5, // Default rating
+        totalRides: 10, // Default rides count
+      },
+      estimatedEarning: {
+        base: currentRide.base_fare,
+        distance: currentRide.distance_fare,
+        total: currentRide.total_fare,
+      },
+    }
+  }
 
   const bottomSheetRef = useRef<BottomSheet>(null)
   const mapRef = useRef<MapView>(null)
@@ -71,8 +127,8 @@ const Map = () => {
           
           if (!match) return false
           
-          const pickupLongitude = parseFloat(match[2])
           const pickupLatitude = parseFloat(match[1])
+          const pickupLongitude = parseFloat(match[2])
           
           // Calculate distance using haversine formula
           const pickupCoords = { latitude: pickupLatitude, longitude: pickupLongitude }
@@ -95,15 +151,20 @@ const Map = () => {
           const pickupLocationStr = ride.pickup_location as string
           const pickupMatch = pickupLocationStr.match(/\(([-\d.]+),([-\d.]+)\)/)
           
-          const pickupLongitude = pickupMatch ? parseFloat(pickupMatch[2]) : 0
           const pickupLatitude = pickupMatch ? parseFloat(pickupMatch[1]) : 0
+          const pickupLongitude = pickupMatch ? parseFloat(pickupMatch[2]) : 0
           
           // Parse dropoff_location from PostgreSQL point format
           const dropoffLocationStr = ride.dropoff_location as string
           const dropoffMatch = dropoffLocationStr.match(/\(([-\d.]+),([-\d.]+)\)/)
           
-          const dropoffLongitude = dropoffMatch ? parseFloat(dropoffMatch[2]) : 0
           const dropoffLatitude = dropoffMatch ? parseFloat(dropoffMatch[1]) : 0
+          const dropoffLongitude = dropoffMatch ? parseFloat(dropoffMatch[2]) : 0
+          
+          console.log("Ride ID:", ride.ride_id)
+          console.log("Dropoff location string:", dropoffLocationStr)
+          console.log("Dropoff match:", dropoffMatch)
+          console.log("Dropoff coordinates:", { latitude: dropoffLatitude, longitude: dropoffLongitude })
           
           // Calculate distance using haversine formula
           const pickupCoords = { latitude: pickupLatitude, longitude: pickupLongitude }
@@ -171,26 +232,101 @@ const Map = () => {
     let subscription: any = null
 
     const subscribeToRides = async () => {
-      if (isOnline && currentLocation) {
+      // Clean up any existing subscription first
+      if (subscription) {
+        supabase.removeChannel(subscription)
+      }
+      
+      if (isOnline && isAvailable && currentLocation) {
         // Subscribe to rides with status "requested"
         subscription = supabase
           .channel('public:rides')
           .on('postgres_changes', 
             { event: '*', schema: 'public', table: 'rides' },
-            (payload) => {
+            async (payload) => {
               console.log('Change received!', payload)
-              if (payload.eventType === 'UPDATE' && payload.new.status !== 'requested') {
-                // If a ride's status is changed to something other than "requested",
-                // remove it from the nearby rides list
-                setNearbyRides(prev => prev.filter(ride => ride.id !== payload.new.ride_id))
-                // Clear selection if the removed ride was selected
-                if (selectedRideRef.current === payload.new.ride_id) {
-                  setSelectedRide(null)
-                  selectedRideRef.current = null
+              
+              // Handle status changes
+              if (payload.eventType === 'UPDATE') {
+                const newStatus = payload.new.status;
+                const rideId = payload.new.ride_id;
+                
+                // Check if this is our current ride (either from context or accepted state)
+                const isOurRide = (currentRide && currentRide.ride_id === rideId) || 
+                                (currentAcceptedRide && currentAcceptedRide.id === rideId);
+                
+                if (isOurRide) {
+                  if (newStatus === 'cancelled') {
+                    console.log(`Ride ${rideId} was cancelled, resetting UI`);
+                    showErrorToast("Ride Cancelled", "This ride has been cancelled");
+                    
+                    // Set driver as available again since ride was cancelled
+                    if (user?.driver_id) {
+                      await updateDriverAvailability(user.driver_id, true);
+                      // Refresh user data to update context
+                      await fetchUser();
+                    }
+                    
+                    // Reset all states
+                    setCurrentAcceptedRide(null);
+                    setAcceptedRides(prev => {
+                      const newSet = new Set(prev);
+                      newSet.delete(rideId);
+                      return newSet;
+                    });
+                    clearCurrentRide();
+                    setSelectedRide(null);
+                    selectedRideRef.current = null;
+                    
+                    // Refresh nearby rides after a short delay
+                    setTimeout(() => {
+                      updateNearbyRides();
+                    }, 1000);
+                    
+                  } else if (newStatus === 'completed') {
+                    console.log(`Ride ${rideId} was completed, resetting UI`);
+                    showSuccessToast("Ride Completed", "This ride has been completed");
+                    
+                    // Set driver as available again since ride was completed
+                    if (user?.driver_id) {
+                      await updateDriverAvailability(user.driver_id, true);
+                      // Refresh user data to update context
+                      await fetchUser();
+                    }
+                    
+                    // Reset all states
+                    setCurrentAcceptedRide(null);
+                    setAcceptedRides(prev => {
+                      const newSet = new Set(prev);
+                      newSet.delete(rideId);
+                      return newSet;
+                    });
+                    clearCurrentRide();
+                    setSelectedRide(null);
+                    selectedRideRef.current = null;
+                  } else if (newStatus === 'in_progress') {
+                    // If our ride changed to in_progress, refresh the current ride data
+                    fetchCurrentRide();
+                    showSuccessToast("Ride Started", "Your ride is now in progress");
+                  }
                 }
-              } else {
-                // When a new ride is added or updated with "requested" status, check if it's nearby
-                updateNearbyRides()
+                
+                // For any non-requested ride, remove from nearby rides
+                if (newStatus !== 'requested') {
+                  setNearbyRides(prev => prev.filter(ride => ride.id !== rideId));
+                  
+                  // Clear selection if the removed ride was selected
+                  if (selectedRideRef.current === rideId) {
+                    setSelectedRide(null);
+                    selectedRideRef.current = null;
+                  }
+                } else {
+                  // When a ride is updated with "requested" status, refresh nearby rides
+                  updateNearbyRides();
+                }
+              } else if (payload.eventType === 'INSERT') {
+                // When a new ride is added, refresh nearby rides
+                updateNearbyRides();
               }
             }
           )
@@ -209,7 +345,7 @@ const Map = () => {
         supabase.removeChannel(subscription)
       }
     }
-  }, [isOnline, currentLocation, updateNearbyRides])
+  }, [isOnline, isAvailable, currentLocation, updateNearbyRides])
 
   const handleMyLocationPress = () => {
     if (currentLocation) {
@@ -252,6 +388,12 @@ const Map = () => {
       // Clear selected ride but keep the accepted ride visible
       setSelectedRide(null)
       selectedRideRef.current = null
+
+      // Set driver as unavailable since they now have a ride
+      await updateDriverAvailability(user.driver_id, false)
+      
+      // Fetch current ride to update context
+      await fetchCurrentRide()
     } catch (error) {
       console.error('Error accepting ride:', error)
     }
@@ -309,9 +451,22 @@ const Map = () => {
 
   const handleOpenNavigation = (rideId: string) => {
     const ride = nearbyRides.find(r => r.id === rideId) || currentAcceptedRide
+    
     if (ride && ride.id === rideId) {
-      const { latitude, longitude } = ride.pickupLocation
-      const url = `https://www.google.com/maps/dir/?api=1&destination=${latitude},${longitude}`
+      // If we have a current ride and it's in progress, navigate to dropoff
+      // Otherwise navigate to pickup
+      let destination;
+      if (currentRide && currentRide.status === "in_progress" && currentRide.ride_id === rideId) {
+        // Navigate to dropoff location
+        const { latitude, longitude } = ride.dropoffLocation
+        destination = `${latitude},${longitude}`
+      } else {
+        // Navigate to pickup location
+        const { latitude, longitude } = ride.pickupLocation
+        destination = `${latitude},${longitude}`
+      }
+      
+      const url = `https://www.google.com/maps/dir/?api=1&destination=${destination}`
       Linking.openURL(url)
     }
   }
@@ -323,6 +478,13 @@ const Map = () => {
       selectedRideRef.current = null
     }
   }, [selectedRide, nearbyRides])
+  
+  // Check for current ride when the app loads or when user goes online
+  useEffect(() => {
+    if (isOnline && user) {
+      fetchCurrentRide()
+    }
+  }, [isOnline, user])
 
   // If user is offline, show offline state
   if (!isOnline) {
@@ -342,13 +504,80 @@ const Map = () => {
     )
   }
 
+  // If there's a current ride from context (driver restarted app mid-ride), show it
+  if (currentRide) {
+    const convertedRide = convertCurrentRideToNearbyRide(currentRide)
+    // Make sure the ride ID is the same as in the current ride
+    convertedRide.id = currentRide.ride_id
+    
+    return (
+      <AppLayout>
+        <AcceptedRideView 
+          ride={convertedRide}
+          rideStatus={currentRide.status}
+          onOpenNavigation={handleOpenNavigation}
+          onRideStarted={(rideId) => {
+            // Refresh the current ride data after starting
+            console.log("Ride started:", rideId)
+            fetchCurrentRide()
+          }}
+          onRideCompleted={async (rideId) => {
+            // Handle ride completed - clear everything and go back to map
+            console.log("Ride completed:", rideId)
+            
+            // Set driver as available again
+            if (user?.driver_id) {
+              await updateDriverAvailability(user.driver_id, true)
+              await fetchUser()
+            }
+            
+            setCurrentAcceptedRide(null)
+            setAcceptedRides(new Set())
+            clearCurrentRide()
+          }}
+        />
+      </AppLayout>
+    )
+  }
+
+  // If there's an accepted ride, show the accepted ride view
+  if (currentAcceptedRide) {
+    return (
+      <AppLayout>
+        <AcceptedRideView 
+          ride={currentAcceptedRide}
+          rideStatus="accepted"
+          onOpenNavigation={handleOpenNavigation}
+          onRideStarted={(rideId) => {
+            // Refresh the current ride data after starting
+            console.log("Ride started:", rideId)
+            fetchCurrentRide()
+          }}
+          onRideCompleted={async (rideId) => {
+            // Handle ride completed - clear everything and go back to map
+            console.log("Ride completed:", rideId)
+            
+            // Set driver as available again
+            if (user?.driver_id) {
+              await updateDriverAvailability(user.driver_id, true)
+              await fetchUser()
+            }
+            
+            setCurrentAcceptedRide(null)
+            setAcceptedRides(new Set())
+            clearCurrentRide()
+          }}
+        />
+      </AppLayout>
+    )
+  }
+
   return (
     <>
       <DriverMap 
         mapRef={mapRef} 
         onLocationChange={handleLocationChange}
-        selectedRide={selectedRide ? nearbyRides.find(r => r.id === selectedRide) || null : currentAcceptedRide}
-        acceptedRide={currentAcceptedRide}
+        selectedRide={selectedRide ? nearbyRides.find(r => r.id === selectedRide) || null : null}
       />
       <DriverBottomSheet
         onMyLocationPress={handleMyLocationPress}
@@ -360,10 +589,8 @@ const Map = () => {
         isLoading={isLoading}
         acceptedRides={acceptedRides}
         onOpenNavigation={handleOpenNavigation}
-        currentAcceptedRide={currentAcceptedRide}
       />
       </>
-
   )
 }
 

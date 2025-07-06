@@ -6,9 +6,9 @@ import * as Location from "expo-location"
 import { showSuccessToast, showErrorToast } from "@/utils/toast"
 
 const OnlineToggle = () => {
-  const { user, toggleAvailability } = useUserContext()
+  const { user, toggleOnlineStatus } = useUserContext()
   const [isToggling, setIsToggling] = useState(false)
-  const isOnline = user?.is_available ?? false
+  const isOnline = user?.is_online ?? false
 
   const handleToggle = async () => {
     if (isToggling) return
@@ -32,8 +32,8 @@ const OnlineToggle = () => {
           return
         }
         
-        // Permission granted, toggle availability
-        await toggleAvailability()
+        // Permission granted, toggle online status
+        await toggleOnlineStatus()
         showSuccessToast("You're now online", "You can now receive ride requests")
         
       } catch (error) {
@@ -44,7 +44,7 @@ const OnlineToggle = () => {
       }
     } else {
       // If going offline, no need to check location
-      await toggleAvailability()
+      await toggleOnlineStatus()
       showSuccessToast("You're now offline", "You won't receive any ride requests")
       setIsToggling(false)
     }

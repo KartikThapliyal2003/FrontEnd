@@ -14,10 +14,9 @@ type DriverMapProps = {
   onLocationChange?: (location: Location.LocationObject) => void;
   mapRef: React.RefObject<MapView | null>;
   selectedRide?: NearbyRide | null;
-  acceptedRide?: NearbyRide | null;
 };
 
-const DriverMap = ({ onLocationChange, mapRef, selectedRide, acceptedRide }: DriverMapProps) => {
+const DriverMap = ({ onLocationChange, mapRef, selectedRide }: DriverMapProps) => {
   const [location, setLocation] = useState<Location.LocationObject | null>(null);
   const [routeCoords, setRouteCoords] = useState<Coordinate[]>([]);
 
@@ -52,7 +51,8 @@ const DriverMap = ({ onLocationChange, mapRef, selectedRide, acceptedRide }: Dri
     const subscription = Location.watchPositionAsync(
       {
         accuracy: Location.Accuracy.High,
-        distanceInterval: 10,
+        distanceInterval: 10
+
       },
       (newLocation) => {
         setLocation(newLocation);
@@ -65,13 +65,12 @@ const DriverMap = ({ onLocationChange, mapRef, selectedRide, acceptedRide }: Dri
     };
   }, []);
 
-  // Handle route visualization when a ride is selected or accepted
+  // Handle route visualization when a ride is selected
   useEffect(() => {
-    const rideToShow = selectedRide || acceptedRide;
-    if (rideToShow?.routeToPickup?.polyline) {
+    if (selectedRide?.routeToPickup?.polyline) {
       try {
         // Decode the polyline from the backend response
-        const coords = decode(rideToShow.routeToPickup.polyline).map((point: [number, number]) => ({
+        const coords = decode(selectedRide.routeToPickup.polyline).map((point: [number, number]) => ({
           latitude: point[0],
           longitude: point[1],
         }));
@@ -81,7 +80,7 @@ const DriverMap = ({ onLocationChange, mapRef, selectedRide, acceptedRide }: Dri
         if (mapRef.current && location) {
           const coordinates = [
             { latitude: location.coords.latitude, longitude: location.coords.longitude },
-            rideToShow.pickupLocation,
+            selectedRide.pickupLocation,
             ...coords
           ];
           mapRef.current.fitToCoordinates(coordinates, {
@@ -96,7 +95,7 @@ const DriverMap = ({ onLocationChange, mapRef, selectedRide, acceptedRide }: Dri
     } else {
       setRouteCoords([]);
     }
-  }, [selectedRide, acceptedRide, location]);
+  }, [selectedRide, location]);
 
   return (
     <View style={styles.container}>
@@ -124,8 +123,8 @@ const DriverMap = ({ onLocationChange, mapRef, selectedRide, acceptedRide }: Dri
         )}
 
         {/* Render pickup marker */}
-        {(selectedRide || acceptedRide) && (
-          <Marker coordinate={(selectedRide || acceptedRide)!.pickupLocation} anchor={{ x: 0, y: 0 }}>
+        {selectedRide && (
+          <Marker coordinate={selectedRide.pickupLocation} anchor={{ x: 0, y: 0 }}>
             <View className="bg-black p-[6px] rounded-full">
               <View className="bg-white p-[3px] rounded-full"/>
             </View>
@@ -133,8 +132,8 @@ const DriverMap = ({ onLocationChange, mapRef, selectedRide, acceptedRide }: Dri
         )}
 
         {/* Render dropoff marker */}
-        {(selectedRide || acceptedRide) && (
-          <Marker coordinate={(selectedRide || acceptedRide)!.dropoffLocation} anchor={{ x: 0, y: 0 }}>
+        {selectedRide && (
+          <Marker coordinate={selectedRide.dropoffLocation} anchor={{ x: 0, y: 0 }}>
             <View className="bg-black p-[6px] ">
               <View className="bg-white p-[3px] rounded-full"/>
             </View>

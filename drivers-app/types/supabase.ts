@@ -79,6 +79,7 @@ export type Database = {
           insurance_expiry_date: string | null
           insurance_file_path: string | null
           is_available: boolean | null
+          is_online: boolean | null
           license_document_number: string | null
           license_expiry_date: string | null
           license_file_path: string | null
@@ -105,6 +106,7 @@ export type Database = {
           insurance_expiry_date?: string | null
           insurance_file_path?: string | null
           is_available?: boolean | null
+          is_online?: boolean | null
           license_document_number?: string | null
           license_expiry_date?: string | null
           license_file_path?: string | null
@@ -131,6 +133,7 @@ export type Database = {
           insurance_expiry_date?: string | null
           insurance_file_path?: string | null
           is_available?: boolean | null
+          is_online?: boolean | null
           license_document_number?: string | null
           license_expiry_date?: string | null
           license_file_path?: string | null

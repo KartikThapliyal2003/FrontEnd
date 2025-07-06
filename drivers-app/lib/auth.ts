@@ -152,12 +152,30 @@ export const updateDriverAvailability = async (
   }
 }
 
+// Function to update driver online status
+export const updateDriverOnlineStatus = async (
+  driverId: string,
+  isOnline: boolean
+) => {
+  try {
+    const { error } = await supabase
+      .from("drivers")
+      .update({ is_online: isOnline })
+      .eq("driver_id", driverId)
+
+    if (error) throw error
+  } catch (error) {
+    throw error
+  }
+}
+
 // Function to update driver location
 export const updateDriverLocation = async (
   driverId: string,
   location: { latitude: number; longitude: number }
 ) => {
   try {
+    console.log("Updating location in database")
     const { error } = await supabase
       .from("drivers")
       .update({
@@ -201,6 +219,17 @@ export const getRideById = async (rideId: string) => {
     return response.data
   } catch (error) {
     console.error("Error fetching ride by id:", error)
+    throw error
+  }
+}
+
+// Function to get driver's vehicles
+export const getDriverVehicles = async () => {
+  try {
+    const response = await api.get(DRIVER.VEHICLES)
+    return response.data
+  } catch (error) {
+    console.error("Error fetching driver vehicles:", error)
     throw error
   }
 }

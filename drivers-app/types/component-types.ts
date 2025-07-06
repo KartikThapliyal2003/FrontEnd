@@ -36,3 +36,16 @@ export interface SettingItemType {
   icon: LucideIcon
   onPress: () => void
 }
+
+export interface VehicleType {
+  id: string
+  driverId: string
+  vehicleType: "cab_economy" | "cab_premium" | "cab_xl" | "bike" | "bike_lite" | "auto"
+  registrationNumber: string
+  model: string
+  make: string
+  year: number
+  status?: "active" | "inactive" | "pending"
+  createdAt: string
+  updatedAt?: string
+}

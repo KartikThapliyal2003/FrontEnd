@@ -1,4 +1,5 @@
 import { Database } from "./supabase"
+import { CurrentRide } from "./ride-types"
 
 type DriverDB = Database["public"]["Tables"]["drivers"]["Row"]
 
@@ -9,6 +10,10 @@ export interface UserContextType {
   logoutUser: () => Promise<void>
   isAuthenticated: boolean
   toggleAvailability: () => Promise<void>
+  toggleOnlineStatus: () => Promise<void>
+  currentRide: CurrentRide | null
+  fetchCurrentRide: () => Promise<void>
+  clearCurrentRide: () => void
 }
 
 interface UserType {

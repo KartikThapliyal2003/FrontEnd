@@ -3,9 +3,12 @@ import {
   isAuthenticated,
   logout,
   updateDriverAvailability,
+  updateDriverOnlineStatus,
   updateDriverLocation,
 } from "@/lib/auth"
 import { UserContextType, DriverType } from "@/types/context-types"
+import { CurrentRide } from "@/types/ride-types"
+import { getDriverCurrentRide } from "@/lib/api"
 import { showErrorToast } from "@/utils/toast"
 import { AxiosError } from "axios"
 import React, { createContext, useContext, useEffect, useState, useRef } from "react"
@@ -29,6 +32,7 @@ export const UserProvider = ({ children }: UserProviderPropType) => {
   const [user, setUser] = useState<DriverType | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [isUserAuthenticated, setIsUserAuthenticated] = useState(false)
+  const [currentRide, setCurrentRide] = useState<CurrentRide | null>(null)
   const locationSubscription = useRef<Location.LocationSubscription | null>(null)
 
   // Fetch user data from the backend
@@ -111,6 +115,7 @@ export const UserProvider = ({ children }: UserProviderPropType) => {
         async (location) => {
           if (user?.driver_id) {
             try {
+              console.log("Updating location in database")
               // Update location in database
               await updateDriverLocation(user.driver_id, {
                 latitude: location.coords.latitude,
@@ -145,14 +150,6 @@ export const UserProvider = ({ children }: UserProviderPropType) => {
       setUser((prev) => (prev ? { ...prev, is_available: newStatus } : null))
 
       await updateDriverAvailability(user.driver_id, newStatus)
-      
-      // Start or stop location tracking based on availability status
-      if (newStatus) {
-        console.log("Updating now")
-        await startLocationTracking()
-      } else {
-        stopLocationTracking()
-      }
     } catch (error) {
       setUser((prev) =>
         prev ? { ...prev, is_available: !prev.is_available } : null
@@ -160,6 +157,49 @@ export const UserProvider = ({ children }: UserProviderPropType) => {
       console.error("Error updating availability:", error)
       showErrorToast("Update Error", "Failed to update availability status")
     }
+  }
+
+  const toggleOnlineStatus = async () => {
+    if (!user) return
+
+    try {
+      const newStatus = !user.is_online
+      setUser((prev) => (prev ? { ...prev, is_online: newStatus } : null))
+
+      await updateDriverOnlineStatus(user.driver_id, newStatus)
+      
+      // Start or stop location tracking based on online status
+      if (newStatus) {
+        console.log("Starting location tracking")
+        await startLocationTracking()
+      } else {
+        console.log("Stopping location tracking")
+        stopLocationTracking()
+      }
+    } catch (error) {
+      setUser((prev) =>
+        prev ? { ...prev, is_online: !prev.is_online } : null
+      )
+      console.error("Error updating online status:", error)
+      showErrorToast("Update Error", "Failed to update online status")
+    }
+  }
+
+  // Fetch current ride for the driver
+  const fetchCurrentRide = async () => {
+    try {
+      const ride = await getDriverCurrentRide()
+      setCurrentRide(ride)
+      console.log("Current ride fetched:", ride)
+    } catch (error) {
+      console.error("Error fetching current ride:", error)
+      setCurrentRide(null)
+    }
+  }
+
+  // Clear current ride
+  const clearCurrentRide = () => {
+    setCurrentRide(null)
   }
 
   // Clean up location subscription when component unmounts
@@ -171,9 +211,9 @@ export const UserProvider = ({ children }: UserProviderPropType) => {
     }
   }, [])
 
-  // Start location tracking if user is already available
+  // Start location tracking if user is already online
   useEffect(() => {
-    if (user?.is_available) {
+    if (user?.is_online) {
       startLocationTracking()
     }
   }, [user])
@@ -188,6 +228,8 @@ export const UserProvider = ({ children }: UserProviderPropType) => {
 
         if (authStatus) {
           await fetchUser()
+          // Fetch current ride if user is authenticated
+          await fetchCurrentRide()
         }
       } catch (error) {
         console.error("Error initializing auth:", error)
@@ -209,6 +251,10 @@ export const UserProvider = ({ children }: UserProviderPropType) => {
         logoutUser,
         isAuthenticated: isUserAuthenticated,
         toggleAvailability,
+        toggleOnlineStatus,
+        currentRide,
+        fetchCurrentRide,
+        clearCurrentRide,
       }}
     >
       {children}
