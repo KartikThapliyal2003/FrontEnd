@@ -20,7 +20,7 @@ import * as Linking from "expo-linking"
 import { showSuccessToast, showErrorToast } from "@/utils/toast"
 
 const Map = () => {
-  const { user, currentRide, fetchCurrentRide, clearCurrentRide, fetchUser } = useUserContext()
+  const { user, currentRide, fetchCurrentRide, clearCurrentRide, fetchUser, refreshRides } = useUserContext()
   const isOnline = user?.is_online ?? false
   const isAvailable = user?.is_available ?? false
 
@@ -278,9 +278,9 @@ const Map = () => {
                     setSelectedRide(null);
                     selectedRideRef.current = null;
                     
-                    // Refresh nearby rides after a short delay
+                    // Refresh rides data after a short delay
                     setTimeout(() => {
-                      updateNearbyRides();
+                      refreshRides();
                     }, 1000);
                     
                   } else if (newStatus === 'completed') {
@@ -345,7 +345,7 @@ const Map = () => {
         supabase.removeChannel(subscription)
       }
     }
-  }, [isOnline, isAvailable, currentLocation, updateNearbyRides])
+  }, [isOnline, isAvailable, currentLocation, updateNearbyRides, currentRide, currentAcceptedRide, user?.driver_id, fetchUser, clearCurrentRide, refreshRides, fetchCurrentRide])
 
   const handleMyLocationPress = () => {
     if (currentLocation) {
@@ -534,6 +534,9 @@ const Map = () => {
             setCurrentAcceptedRide(null)
             setAcceptedRides(new Set())
             clearCurrentRide()
+            
+            // Refresh rides data
+            await refreshRides()
           }}
         />
       </AppLayout>
@@ -566,6 +569,9 @@ const Map = () => {
             setCurrentAcceptedRide(null)
             setAcceptedRides(new Set())
             clearCurrentRide()
+            
+            // Refresh rides data
+            await refreshRides()
           }}
         />
       </AppLayout>

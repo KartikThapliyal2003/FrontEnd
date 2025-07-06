@@ -16,7 +16,6 @@ export const DRIVER = {
 } as const
 
 export const RIDES = {
-  TODAY: "/rides/driver/today",
   ALL: "/rides/driver/all",
   ACCEPT: (id: string) => `/rides/${id}/accept`,
 } as const

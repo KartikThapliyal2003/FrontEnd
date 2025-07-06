@@ -1,5 +1,5 @@
 import { Database } from "./supabase"
-import { CurrentRide } from "./ride-types"
+import { CurrentRide, ApiRide } from "./ride-types"
 
 type DriverDB = Database["public"]["Tables"]["drivers"]["Row"]
 
@@ -14,6 +14,14 @@ export interface UserContextType {
   currentRide: CurrentRide | null
   fetchCurrentRide: () => Promise<void>
   clearCurrentRide: () => void
+  // New rides management
+  rides: ApiRide[]
+  ridesLoading: boolean
+  fetchRides: () => Promise<void>
+  refreshRides: () => Promise<void>
+  getTodayRides: () => ApiRide[]
+  getCompletedRides: () => ApiRide[]
+  getRidesByStatus: (status: string) => ApiRide[]
 }
 
 interface UserType {

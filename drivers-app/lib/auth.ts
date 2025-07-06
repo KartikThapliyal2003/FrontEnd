@@ -190,18 +190,6 @@ export const updateDriverLocation = async (
   }
 }
 
-// Function to get today's rides for a driver
-export const getTodayRides = async (status?: string) => {
-  try {
-    const params = status ? { status } : {}
-    const response = await api.get(RIDES.TODAY, { params })
-    return response.data
-  } catch (error) {
-    console.error("Error fetching today's rides:", error)
-    throw error
-  }
-}
-
 // Function to get all rides for a driver
 export const getAllRides = async (status?: string) => {
   try {
@@ -213,6 +201,7 @@ export const getAllRides = async (status?: string) => {
     throw error
   }
 }
+
 export const getRideById = async (rideId: string) => {
   try {
     const response = await api.get(RIDES.ALL + "/" + rideId)

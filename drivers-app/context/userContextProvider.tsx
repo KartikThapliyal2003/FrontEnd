@@ -5,9 +5,10 @@ import {
   updateDriverAvailability,
   updateDriverOnlineStatus,
   updateDriverLocation,
+  getAllRides,
 } from "@/lib/auth"
 import { UserContextType, DriverType } from "@/types/context-types"
-import { CurrentRide } from "@/types/ride-types"
+import { CurrentRide, ApiRide } from "@/types/ride-types"
 import { getDriverCurrentRide } from "@/lib/api"
 import { showErrorToast } from "@/utils/toast"
 import { AxiosError } from "axios"
@@ -33,6 +34,8 @@ export const UserProvider = ({ children }: UserProviderPropType) => {
   const [isLoading, setIsLoading] = useState(true)
   const [isUserAuthenticated, setIsUserAuthenticated] = useState(false)
   const [currentRide, setCurrentRide] = useState<CurrentRide | null>(null)
+  const [rides, setRides] = useState<ApiRide[]>([])
+  const [ridesLoading, setRidesLoading] = useState(false)
   const locationSubscription = useRef<Location.LocationSubscription | null>(null)
 
   // Fetch user data from the backend
@@ -202,6 +205,48 @@ export const UserProvider = ({ children }: UserProviderPropType) => {
     setCurrentRide(null)
   }
 
+  // Fetch all rides for the driver
+  const fetchRides = async () => {
+    try {
+      setRidesLoading(true)
+      const ridesData = await getAllRides()
+      setRides(ridesData)
+      console.log("Rides fetched:", ridesData.length)
+    } catch (error) {
+      console.error("Error fetching rides:", error)
+      setRides([])
+    } finally {
+      setRidesLoading(false)
+    }
+  }
+
+  // Refresh rides (for pull-to-refresh)
+  const refreshRides = async () => {
+    await fetchRides()
+  }
+
+  // Get today's rides (client-side filtering)
+  const getTodayRides = (): ApiRide[] => {
+    const today = new Date()
+    today.setHours(0, 0, 0, 0)
+    
+    return rides.filter(ride => {
+      const rideDate = new Date(ride.request_time)
+      rideDate.setHours(0, 0, 0, 0)
+      return rideDate.getTime() === today.getTime()
+    })
+  }
+
+  // Get completed rides
+  const getCompletedRides = (): ApiRide[] => {
+    return rides.filter(ride => ride.status === 'completed')
+  }
+
+  // Get rides by status
+  const getRidesByStatus = (status: string): ApiRide[] => {
+    return rides.filter(ride => ride.status === status)
+  }
+
   // Clean up location subscription when component unmounts
   useEffect(() => {
     return () => {
@@ -228,8 +273,11 @@ export const UserProvider = ({ children }: UserProviderPropType) => {
 
         if (authStatus) {
           await fetchUser()
-          // Fetch current ride if user is authenticated
-          await fetchCurrentRide()
+          // Fetch current ride and rides if user is authenticated
+          await Promise.all([
+            fetchCurrentRide(),
+            fetchRides()
+          ])
         }
       } catch (error) {
         console.error("Error initializing auth:", error)
@@ -255,6 +303,14 @@ export const UserProvider = ({ children }: UserProviderPropType) => {
         currentRide,
         fetchCurrentRide,
         clearCurrentRide,
+        // New rides management
+        rides,
+        ridesLoading,
+        fetchRides,
+        refreshRides,
+        getTodayRides,
+        getCompletedRides,
+        getRidesByStatus,
       }}
     >
       {children}

@@ -4,12 +4,12 @@ import RideCard from "@/components/home/RideCard"
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context"
 import { useFocusEffect } from "expo-router"
 import { ApiRide, Ride } from "@/types/ride-types"
-import { getAllRides } from "@/lib/auth"
 import { Colours } from "@/constants/colours"
+import { useUserContext } from "@/context/userContextProvider"
 
 export default function TripsScreen() {
+  const { rides, ridesLoading, refreshRides } = useUserContext()
   const [trips, setTrips] = useState<Ride[]>([])
-  const [loading, setLoading] = useState(true)
   const [refreshing, setRefreshing] = useState(false)
   const [summary, setSummary] = useState({
     totalRides: 0,
@@ -18,66 +18,49 @@ export default function TripsScreen() {
     completedRides: 0
   })
 
-  const fetchAllRides = useCallback(async () => {
-    try {
-      setLoading(true)
-      const rides = await getAllRides() as ApiRide[]
-      
-      // Transform API response to match our Ride type
-      const formattedRides = rides.map((ride: ApiRide) => ({
-        id: ride.ride_id,
-        riderName: ride.user?.name || "Rider",
-        pickupLocation: ride.pickup_address,
-        dropLocation: ride.dropoff_address,
-        amount: `₹${ride.total_fare || 0}`,
-        time: formatTime(ride.request_time),
-        distance: (ride.distance || 0).toString(),
-        status: mapApiStatusToRideStatus(ride.status)
-      }))
-      
-      setTrips(formattedRides)
-      
-      // Calculate summary statistics
-      const completedRides = rides.filter(ride => ride.status === 'completed')
-      const totalEarnings = completedRides.reduce((sum, ride) => sum + (ride.total_fare || 0), 0)
-      const totalDistance = rides.reduce((sum, ride) => sum + (ride.distance || 0), 0)
-      
-      setSummary({
-        totalRides: rides.length,
-        totalEarnings,
-        totalDistance,
-        completedRides: completedRides.length
-      })
-    } catch (error) {
-      console.error("Error fetching all rides:", error)
-      // Set empty array on error
-      setTrips([])
-      setSummary({
-        totalRides: 0,
-        totalEarnings: 0,
-        totalDistance: 0,
-        completedRides: 0
-      })
-    } finally {
-      setLoading(false)
-    }
-  }, [])
+  const updateTripsData = useCallback(() => {
+    // Transform API response to match our Ride type
+    const formattedRides = rides.map((ride: ApiRide) => ({
+      id: ride.ride_id,
+      riderName: ride.user?.name || "Rider",
+      pickupLocation: ride.pickup_address,
+      dropLocation: ride.dropoff_address,
+      amount: `₹${ride.total_fare || 0}`,
+      time: formatTime(ride.request_time),
+      distance: (ride.distance || 0).toString(),
+      status: mapApiStatusToRideStatus(ride.status)
+    }))
+    
+    setTrips(formattedRides)
+    
+    // Calculate summary statistics
+    const completedRides = rides.filter(ride => ride.status === 'completed')
+    const totalEarnings = completedRides.reduce((sum, ride) => sum + (ride.total_fare || 0), 0)
+    const totalDistance = rides.reduce((sum, ride) => sum + (ride.distance || 0), 0)
+    
+    setSummary({
+      totalRides: rides.length,
+      totalEarnings,
+      totalDistance,
+      completedRides: completedRides.length
+    })
+  }, [rides])
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true)
-    await fetchAllRides()
+    await refreshRides()
     setRefreshing(false)
-  }, [fetchAllRides])
+  }, [refreshRides])
 
   useEffect(() => {
-    fetchAllRides()
-  }, [fetchAllRides])
+    updateTripsData()
+  }, [updateTripsData])
 
   // Refresh data when screen comes into focus
   useFocusEffect(
     useCallback(() => {
-      fetchAllRides()
-    }, [fetchAllRides])
+      updateTripsData()
+    }, [updateTripsData])
   )
 
   // Helper function to map API status to our Ride status
@@ -110,17 +93,17 @@ export default function TripsScreen() {
 
   return (
     <SafeAreaProvider>
-      <SafeAreaView className="bg-white min-h-screen">
+      <SafeAreaView className="bg-white h-screen">
         <StatusBar
           animated={true}
           backgroundColor="white"
           barStyle={"dark-content"}
         />
-        <View className="p-6 pt-6">
+        <View className="p-6 pt-6 b-24">
           <Text className="text-4xl font-psemibold">Rides History</Text>
           
           {/* Summary Section */}
-          {!loading && (
+          {!ridesLoading && (
             <View className="mt-4 bg-gray-50 p-4 rounded-xl">
               <View className="flex-row justify-between mb-3">
                 <Text className="font-pmedium text-gray-600">Total Rides</Text>
@@ -141,14 +124,15 @@ export default function TripsScreen() {
             </View>
           )}
         </View>
-        <View className="mb-36">
-          {loading ? (
+        <View >
+          {ridesLoading ? (
             <View className="py-8 items-center">
               <ActivityIndicator size="large" color={Colours.primary} />
             </View>
           ) : trips.length > 0 ? (
             <FlatList
               data={trips}
+              className="mb-80"
               renderItem={({ item }) => (
                 <RideCard
                   classProps="bg-white p-6 rounded-xl my-[6px]"
@@ -167,9 +151,9 @@ export default function TripsScreen() {
           ) : (
             <View className="py-8 items-center">
               <Text className="font-pmedium text-gray-500 text-center">
-                {loading ? "Loading rides..." : "No rides found"}
+                {ridesLoading ? "Loading rides..." : "No rides found"}
               </Text>
-              {!loading && (
+              {!ridesLoading && (
                 <Text className="font-pregular text-gray-400 text-center mt-2">
                   Your ride history will appear here
                 </Text>
