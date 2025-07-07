@@ -66,7 +66,7 @@ const RideHistory = ({ onViewAll, rides, isLoading }: RideHistoryProps) => {
     <View className="rounded-3xl p-4 pt-0 mb-4">
       <View className="bg-white rounded-3xl p-6">
         <View className="flex-row justify-between items-center mb-4 ">
-          <Text className="font-pbold text-xl text-gray-800">Recent Rides</Text>
+          <Text className="font-pbold text-xl text-gray-800">Today's Rides</Text>
           {onViewAll && (
             <TouchableOpacity onPress={onViewAll}>
               <Text className="font-psemibold text-primary">View All</Text>

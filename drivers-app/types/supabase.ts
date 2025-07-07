@@ -359,12 +359,17 @@ export type Database = {
           dropoff_address: string | null
           dropoff_location: unknown
           dropoff_time: string | null
+          duration: string | null
+          early_end_otp: string | null
+          early_end_otp_expires_at: string | null
           pickup_address: string | null
           pickup_location: unknown
           pickup_time: string | null
           promo_code_id: string | null
           request_time: string
           ride_id: string
+          ride_otp: number | null
+          ride_otp_expires_at: string | null
           status: string
           total_fare: number | null
           updated_at: string | null
@@ -381,12 +386,17 @@ export type Database = {
           dropoff_address?: string | null
           dropoff_location: unknown
           dropoff_time?: string | null
+          duration?: string | null
+          early_end_otp?: string | null
+          early_end_otp_expires_at?: string | null
           pickup_address?: string | null
           pickup_location: unknown
           pickup_time?: string | null
           promo_code_id?: string | null
           request_time: string
           ride_id?: string
+          ride_otp?: number | null
+          ride_otp_expires_at?: string | null
           status: string
           total_fare?: number | null
           updated_at?: string | null
@@ -403,12 +413,17 @@ export type Database = {
           dropoff_address?: string | null
           dropoff_location?: unknown
           dropoff_time?: string | null
+          duration?: string | null
+          early_end_otp?: string | null
+          early_end_otp_expires_at?: string | null
           pickup_address?: string | null
           pickup_location?: unknown
           pickup_time?: string | null
           promo_code_id?: string | null
           request_time?: string
           ride_id?: string
+          ride_otp?: number | null
+          ride_otp_expires_at?: string | null
           status?: string
           total_fare?: number | null
           updated_at?: string | null

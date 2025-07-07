@@ -59,6 +59,7 @@ export type ApiRide = {
   distance_fare: number
   total_fare: number
   distance: number
+  duration: number
   created_at: string
   updated_at: string
   user?: {
@@ -86,6 +87,7 @@ export type CurrentRide = {
   distance_fare: number
   total_fare: number
   distance: number
+  duration: number
   created_at: string
   updated_at: string
   user?: {

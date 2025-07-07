@@ -109,6 +109,7 @@ const Map = () => {
           distance_fare,
           total_fare,
           distance,
+          duration,
           users (name, profile_picture)
         `)
         .eq('status', 'requested')
@@ -188,7 +189,7 @@ const Map = () => {
               longitude: dropoffLongitude
             },
             distance: `${(ride.distance || 0).toFixed(1)} km`,
-            duration: `${Math.round((ride.distance || 0) * 3)} mins`, // Estimate: 3 mins per km
+            duration: `${ride.duration || 0} mins`,
             fare: ride.total_fare || 0,
             timestamp: new Date(ride.request_time),
             rider: {

@@ -11,7 +11,6 @@ import ProfileHeader from "@/components/profile/ProfileHeader";
 import ProfileAvatar from "@/components/profile/ProfileAvatar";
 import ProfileInfoItem from "@/components/profile/ProfileInfoItem";
 import ProfileSection from "@/components/profile/ProfileSection";
-import StatCard from "@/components/profile/StatCard";
 import VerificationStatus from "@/components/profile/VerificationStatus";
 
 const ProfileScreen = () => {
@@ -60,19 +59,7 @@ const ProfileScreen = () => {
           imageUri={user.users.profile_picture} 
         />
 
-        {/* Stats Cards */}
-        <View className="flex-row px-6 w-full gap-4 mb-6">
-          <StatCard 
-            value={user.total_rides?.toString() || "0"} 
-            label="Total Rides" 
-            icon={Car} 
-          />
-          <StatCard 
-            value={user.average_rating ? `${user.average_rating.toFixed(1)}` : "0.0"} 
-            label="Rating" 
-            icon={Star} 
-          />
-        </View>
+        
 
         {/* Profile Information */}
         <View className="bg-white rounded-t-3xl px-6 pt-6 pb-8">

@@ -53,11 +53,6 @@ export default function Home() {
     }, [updateTodayData])
   )
 
-  const handleViewAllRides = () => {
-    // Navigate to rides history page
-    router.push("/trips")
-  }
-
   return (
     <AppLayout statusBarColor="white" statusBarStyle="dark">
       <TopHeader
@@ -74,8 +69,8 @@ export default function Home() {
         }
       >
         <OnlineToggle />
-        <TodaySummary rides={todayRides} isLoading={ridesLoading} onViewAll={handleViewAllRides} />
-        <RideHistory rides={todayRides} isLoading={ridesLoading} onViewAll={handleViewAllRides} />
+        <TodaySummary rides={todayRides} isLoading={ridesLoading} />
+        <RideHistory rides={todayRides} isLoading={ridesLoading} />
       </ScrollView>
     </AppLayout>
   )
