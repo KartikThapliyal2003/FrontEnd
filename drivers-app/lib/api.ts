@@ -7,7 +7,6 @@ const PUBLIC_PATHS = [
   AUTH.SEND_OTP,
   AUTH.VERIFY_OTP,
   AUTH.REFRESH_TOKEN,
-  AUTH.LOGOUT,
 ]
 
 const api = axios.create({

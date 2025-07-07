@@ -96,7 +96,7 @@ export default function OtpVerification() {
           params: { phone },
         })
       } else {
-        // router.replace("/home")
+        router.replace("/(tabs)/home")
       }
     } catch (error: any) {
       const errorMessage =
@@ -115,7 +115,7 @@ export default function OtpVerification() {
   // If user is already logged in, redirect to home
   useEffect(() => {
     if (isAuthenticated && !isVerifying) {
-      router.replace("/home")
+      router.replace("/(tabs)/home")
     }
   }, [isAuthenticated, isVerifying])
 
@@ -123,7 +123,7 @@ export default function OtpVerification() {
   if (isLoadingUser) {
     return (
       <SafeAreaView style={{ flex: 1 }}>
-        <View className="flex-1 justify-center items-center bg-backgroundColor">
+        <View className="flex-1 justify-center items-center bg-white">
           <ActivityIndicator size="large" color="#000" />
           <Text className="mt-4 text-textSecondary font-pregular">
             Checking authentication...

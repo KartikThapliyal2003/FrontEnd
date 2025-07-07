@@ -3,6 +3,7 @@ import * as SecureStore from "expo-secure-store"
 import api from "./api"
 import { DriverType } from "@/types/context-types"
 import { supabase } from "./supabase"
+import { AxiosError } from "axios"
 
 export type AuthResponse = {
   access_token: string
@@ -104,9 +105,23 @@ export const signUp = async (data: {
 // Function to logout
 export const logout = async () => {
   try {
+    // Get the current token to ensure we have it for the logout request
+    const token = await SecureStore.getItemAsync("access_token")
+    if (!token) {
+      console.log("No access token found, clearing local storage only")
+      await SecureStore.deleteItemAsync("access_token")
+      return
+    }
+
+    // Make the logout request with the token
     await api.post(AUTH.LOGOUT)
     await SecureStore.deleteItemAsync("access_token")
   } catch (error) {
+    if (error instanceof AxiosError) {
+      console.log("Error logging out:", error.request)
+      console.log("Error logging out:", error.response?.data)
+      console.log("Error status:", error.response?.status)
+    }
     // Even if the API call fails, clear the local token
     await SecureStore.deleteItemAsync("access_token")
     throw error
@@ -116,9 +131,22 @@ export const logout = async () => {
 // Function to logout from all devices
 export const logoutAll = async () => {
   try {
+    // Get the current token to ensure we have it for the logout request
+    const token = await SecureStore.getItemAsync("access_token")
+    if (!token) {
+      console.log("No access token found, clearing local storage only")
+      await SecureStore.deleteItemAsync("access_token")
+      return
+    }
+
+    // Make the logout request with the token
     await api.post(AUTH.LOGOUT_ALL)
     await SecureStore.deleteItemAsync("access_token")
   } catch (error) {
+    if (error instanceof AxiosError) {
+      console.log("Error logging out from all devices:", error.response?.data)
+      console.log("Error status:", error.response?.status)
+    }
     // Even if the API call fails, clear the local token
     await SecureStore.deleteItemAsync("access_token")
     throw error

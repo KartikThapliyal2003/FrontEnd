@@ -12,7 +12,7 @@ interface ProfileSectionProps {
 
 const ProfileSection = ({ title, children, actionText, onAction }: ProfileSectionProps) => {
   return (
-    <View className="mb-6">
+    <View >
       <View className="flex-row items-center justify-between mb-4">
         <Text className="text-xl font-pbold text-textPrimary">
           {title}

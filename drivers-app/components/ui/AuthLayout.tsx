@@ -21,7 +21,7 @@ export default function AuthLayout({ children, title, subtitle }: AuthLayoutProp
             keyboardShouldPersistTaps="handled"
           >
             <View
-              className="flex-1 w-full flex gap-3 justify-center items-center bg-backgroundColor py-6"
+              className="flex-1 w-full flex gap-3 justify-center items-center py-6"
             >
               {title && (
                 <Text className="text-3xl font-pextrabold text-textSecondary mb-2 w-[85vw]">

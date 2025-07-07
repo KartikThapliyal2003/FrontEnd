@@ -68,18 +68,16 @@ export const UserProvider = ({ children }: UserProviderPropType) => {
 
   const logoutUser = async () => {
     try {
-      setIsLoading(true)
-      await logout()
+      // Immediately update authentication state to trigger redirect
       setIsUserAuthenticated(false)
       setUser(undefined)
+      
+      // Then attempt to logout from server
+      await logout()
     } catch (error) {
       console.error("Error logging out:", error)
       showErrorToast("Logout Error", "Failed to logout properly")
-      // Still clear user data even if logout API fails
-      setIsUserAuthenticated(false)
-      setUser(undefined)
-    } finally {
-      setIsLoading(false)
+      // Authentication state is already cleared above, so no need to clear again
     }
   }
 

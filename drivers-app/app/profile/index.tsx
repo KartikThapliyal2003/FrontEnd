@@ -1,7 +1,7 @@
 import React from "react";
-import { View, Text, TouchableOpacity, ScrollView } from "react-native";
+import { View, Text, TouchableOpacity, ScrollView, Alert } from "react-native";
 import { useRouter } from "expo-router";
-import { Edit2, Phone, Mail, MapPin, Car, Star } from "lucide-react-native";
+import { Edit2, Phone, Mail, MapPin, Car, Star, LogOut } from "lucide-react-native";
 import { useUserContext } from "@/context/userContextProvider";
 import AppLayout from "@/components/ui/AppLayout";
 import { Colours } from "@/constants/colours";
@@ -15,7 +15,7 @@ import VerificationStatus from "@/components/profile/VerificationStatus";
 
 const ProfileScreen = () => {
   const router = useRouter();
-  const { user } = useUserContext();
+  const { user, logoutUser } = useUserContext();
 
   if (!user) {
     return (
@@ -31,6 +31,32 @@ const ProfileScreen = () => {
 
   const formatPhone = (phone: string) => {
     return `${phone.slice(0, 3)} ${phone.slice(3, 8)} ${phone.slice(8)}`;
+  };
+
+  const handleLogout = () => {
+    Alert.alert(
+      "Logout",
+      "Are you sure you want to logout?",
+      [
+        {
+          text: "Cancel",
+          style: "cancel",
+        },
+        {
+          text: "Logout",
+          style: "destructive",
+          onPress: async () => {
+            try {
+              await logoutUser();
+              // The user will be automatically redirected to login screen
+              // by the root index.tsx authentication check
+            } catch (error) {
+              console.error("Logout error:", error);
+            }
+          },
+        },
+      ]
+    );
   };
 
   // Create header with edit button
@@ -88,6 +114,24 @@ const ProfileScreen = () => {
           </ProfileSection>
 
           <VerificationStatus status={user.verification_status!} />
+
+          {/* Logout Section */}
+          <View>
+              <TouchableOpacity
+                onPress={handleLogout}
+                activeOpacity={0.7}
+                className="flex-row items-center justify-between py-4 px-4 bg-red-50 rounded-xl"
+              >
+                <View className="flex-row items-center">
+                  <View className="bg-red-100 p-2 rounded-full mr-3">
+                    <LogOut size={20} color="#EF4444" />
+                  </View>
+                  <Text className="text-lg font-pmedium text-red-600">
+                    Logout
+                  </Text>
+                </View>
+              </TouchableOpacity>
+          </View>
         </View>
       </ScrollView>
     </AppLayout>

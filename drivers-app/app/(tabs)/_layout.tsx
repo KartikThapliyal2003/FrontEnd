@@ -35,6 +35,11 @@ const TabsLayout = () => {
     )
   }
 
+  // If user is not authenticated, don't render tabs
+  if (!isAuthenticated || !user) {
+    return null
+  }
+
   return (
     <Tab.Navigator
       screenOptions={{

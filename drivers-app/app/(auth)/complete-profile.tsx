@@ -46,7 +46,7 @@ export default function CompleteProfile() {
       showSuccessToast("Success", "Profile updated successfully")
 
       // Navigate to home screen
-      router.replace("/home")
+      router.replace("/(tabs)/home")
     } catch (error: any) {
       const errorMessage =
         error.response?.data?.message ||
@@ -62,7 +62,7 @@ export default function CompleteProfile() {
   // If user is already registered, redirect to home
   useEffect(() => {
     if (!isLoadingUser && user) {
-      router.replace("/home")
+      router.replace("/(tabs)/home")
     }
   }, [isLoadingUser, user])
 
