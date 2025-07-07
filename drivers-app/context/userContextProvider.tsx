@@ -261,6 +261,38 @@ export const UserProvider = ({ children }: UserProviderPropType) => {
     }
   }, [user])
 
+  // Check if user profile is complete
+  const isProfileComplete = (user: DriverType | null): boolean => {
+    if (!user) return false
+    
+    // Check if basic profile info is complete
+    const hasBasicInfo = !!(user.users.name && user.address && user.license_number)
+    
+    // Check if documents are uploaded
+    const hasDocuments = !!(user.license_file_path && user.insurance_file_path)
+    
+    return hasBasicInfo && hasDocuments
+  }
+
+  // Check if user is fully ready to go online
+  const isReadyToGoOnline = (user: DriverType | null): boolean => {
+    if (!user) return false
+    
+    // Check if profile is complete
+    const profileComplete = isProfileComplete(user)
+    
+    // Check if documents are verified
+    const documentsVerified = areDocumentsVerified(user)
+    
+    return profileComplete && documentsVerified
+  }
+
+  // Check if documents are verified
+  const areDocumentsVerified = (user: DriverType | null): boolean => {
+    if (!user) return false
+    return user.documents_verification_status === 'verified'
+  }
+
   // Check authentication and fetch user data on initial load
   useEffect(() => {
     const initializeAuth = async () => {
@@ -309,6 +341,12 @@ export const UserProvider = ({ children }: UserProviderPropType) => {
         getTodayRides,
         getCompletedRides,
         getRidesByStatus,
+        // Profile completion check
+        isProfileComplete: isProfileComplete(user),
+        // Document verification check
+        areDocumentsVerified: areDocumentsVerified(user),
+        // Ready to go online check
+        isReadyToGoOnline: isReadyToGoOnline(user),
       }}
     >
       {children}

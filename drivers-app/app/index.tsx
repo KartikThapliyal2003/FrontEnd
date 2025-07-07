@@ -5,19 +5,31 @@ import { ActivityIndicator, Text, View } from "react-native"
 import { Colours } from "@/constants/colours"
 
 export default function Index() {
-  const { isLoading, isAuthenticated } = useUserContext()
+  const { isLoading, isAuthenticated, user, isProfileComplete } = useUserContext()
 
   useEffect(() => {
     if (!isLoading) {
       if (isAuthenticated) {
-        // User is authenticated, navigate to home
-        router.replace("/(tabs)/home")
+        if (isProfileComplete) {
+          // User is authenticated and profile is complete, navigate to home
+          router.replace("/(tabs)/home")
+        } else {
+          // User is authenticated but profile is incomplete, check what's missing
+          if (!user?.users.name || !user?.address || !user?.license_number) {
+            // Missing basic profile info
+            router.replace("/(auth)/complete-profile")
+          } else {
+            // Missing vehicle details or documents - check if vehicle exists first
+            // For now, assume vehicle details are needed if documents are missing
+            router.replace("/(auth)/vehicle-details")
+          }
+        }
       } else {
         // User is not authenticated, navigate to login
         router.replace("/(auth)")
       }
     }
-  }, [isLoading, isAuthenticated])
+  }, [isLoading, isAuthenticated, isProfileComplete, user])
 
   // Show loading screen while checking authentication
   return (

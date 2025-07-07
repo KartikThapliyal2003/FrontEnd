@@ -16,13 +16,22 @@ import Map from "./map"
 const Tab = createBottomTabNavigator()
 
 const TabsLayout = () => {
-  const { user, isLoading, isAuthenticated } = useUserContext()
+  const { user, isLoading, isAuthenticated, isProfileComplete } = useUserContext()
 
   useEffect(() => {
-    if (!isLoading && !isAuthenticated) {
-      router.replace("/")
+    if (!isLoading) {
+      if (!isAuthenticated) {
+        router.replace("/")
+      } else if (!isProfileComplete) {
+        // Redirect to appropriate onboarding step
+        if (!user?.users.name || !user?.address || !user?.license_number) {
+          router.replace("/(auth)/complete-profile")
+        } else {
+          router.replace("/(auth)/vehicle-details")
+        }
+      }
     }
-  }, [isLoading, isAuthenticated])
+  }, [isLoading, isAuthenticated, isProfileComplete, user])
 
   if (isLoading) {
     return (

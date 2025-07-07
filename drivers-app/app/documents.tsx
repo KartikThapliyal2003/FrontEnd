@@ -177,9 +177,9 @@ const DocumentsScreen = () => {
       case 'verified':
         return 'All documents verified'
       case 'pending':
-        return 'Documents pending verification'
+        return 'Verification Pending'
       case 'rejected':
-        return 'Some documents need attention'
+        return 'Verification Rejected'
       default:
         return 'No documents uploaded'
     }

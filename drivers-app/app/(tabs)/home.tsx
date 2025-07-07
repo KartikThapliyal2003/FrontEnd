@@ -8,6 +8,7 @@ import AppLayout from "@/components/ui/AppLayout"
 import RideHistory from "@/components/home/RideHistory"
 import OnlineToggle from "@/components/home/OnlineToggle"
 import TodaySummary from "@/components/home/TodaySummary"
+import DocumentVerificationStatus from "@/components/home/DocumentVerificationStatus"
 import { ApiRide } from "@/types/ride-types"
 
 export default function Home() {
@@ -68,6 +69,7 @@ export default function Home() {
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
         }
       >
+        <DocumentVerificationStatus />
         <OnlineToggle />
         <TodaySummary rides={todayRides} isLoading={ridesLoading} />
         <RideHistory rides={todayRides} isLoading={ridesLoading} />

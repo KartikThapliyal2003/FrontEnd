@@ -7,6 +7,8 @@ export default function AuthLayout() {
       <Stack.Screen name="login" />
       <Stack.Screen name="otp-verification" />
       <Stack.Screen name="complete-profile" />
+      <Stack.Screen name="vehicle-details" />
+      <Stack.Screen name="documents" />
     </Stack>
   )
 } 

@@ -26,7 +26,7 @@ export const verifyOTP = async (phone: string, otp: string) => {
     const response = await api.post<AuthResponse>(AUTH.VERIFY_OTP, {
       phone,
       otp,
-      isDriver: false,
+      isDriver: true,
     })
 
     const { access_token } = response.data
@@ -55,6 +55,7 @@ export const updateUserProfile = async (data: {
   name?: string
   email?: string
   address?: string
+  licenseNumber?: string
 }) => {
   try {
     console.log("A1")
@@ -247,6 +248,39 @@ export const getDriverVehicles = async () => {
     return response.data
   } catch (error) {
     console.error("Error fetching driver vehicles:", error)
+    throw error
+  }
+}
+
+// Function to create vehicle
+export const createVehicle = async (data: {
+  vehicleType: "bike_lite" | "bike" | "auto" | "cab_economy" | "cab_premium" | "cab_xl"
+  registrationNumber: string
+  model: string
+  make: string
+  year: number
+}) => {
+  try {
+    const response = await api.post(DRIVER.VEHICLES, data)
+    return response.data
+  } catch (error) {
+    console.error("Error creating vehicle:", error)
+    throw error
+  }
+}
+
+// Function to upload driver documents
+export const uploadDriverDocuments = async (formData: FormData) => {
+  try {
+    const response = await api.post(DRIVER.DOCUMENTS, formData, {
+      headers: {
+        "Content-Type": "multipart/form-data",
+        Accept: "application/json",
+      },
+    })
+    return response.data
+  } catch (error) {
+    console.error("Error uploading driver documents:", error)
     throw error
   }
 }

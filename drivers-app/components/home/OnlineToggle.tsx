@@ -6,7 +6,7 @@ import * as Location from "expo-location"
 import { showSuccessToast, showErrorToast } from "@/utils/toast"
 
 const OnlineToggle = () => {
-  const { user, toggleOnlineStatus } = useUserContext()
+  const { user, toggleOnlineStatus, areDocumentsVerified } = useUserContext()
   const [isToggling, setIsToggling] = useState(false)
   const isOnline = user?.is_online ?? false
 
@@ -15,8 +15,18 @@ const OnlineToggle = () => {
     
     setIsToggling(true)
     
-    // If trying to go online, check location permissions first
+    // If trying to go online, check document verification first
     if (!isOnline) {
+      if (!areDocumentsVerified) {
+        Alert.alert(
+          "Document Verification Required",
+          "Your documents are currently under verification. This usually takes 24-48 hours. You'll be able to go online once your documents are verified.",
+          [{ text: "OK" }]
+        )
+        setIsToggling(false)
+        return
+      }
+      
       try {
         // Request location permissions
         const { status } = await Location.requestForegroundPermissionsAsync()
@@ -62,7 +72,10 @@ const OnlineToggle = () => {
           </Text>
         </View>
         <Text className="text-gray-500 text-sm font-psemibold">
-          Open to any ride
+          {!areDocumentsVerified && !isOnline 
+            ? "Documents under verification" 
+            : "Open to any ride"
+          }
         </Text>
       </View>
       <Switch
@@ -70,7 +83,7 @@ const OnlineToggle = () => {
         onValueChange={handleToggle}
         trackColor={{ false: Colours.secondary, true: Colours.primary }}
         thumbColor="white"
-        disabled={!user || isToggling}
+        disabled={!user || isToggling || (!areDocumentsVerified && !isOnline)}
       />
     </View>
   )

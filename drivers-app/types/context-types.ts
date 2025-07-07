@@ -22,6 +22,12 @@ export interface UserContextType {
   getTodayRides: () => ApiRide[]
   getCompletedRides: () => ApiRide[]
   getRidesByStatus: (status: string) => ApiRide[]
+  // Profile completion check
+  isProfileComplete: boolean
+  // Document verification check
+  areDocumentsVerified: boolean
+  // Ready to go online check
+  isReadyToGoOnline: boolean
 }
 
 interface UserType {
