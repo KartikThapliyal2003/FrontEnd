@@ -1,7 +1,7 @@
 "use client"
 
 import React, { ReactNode } from "react"
-import NavBar from "@/components/NavBar"
+import DriverNavBar from "@/components/driver/DriverNavBar"
 import AnimatedBackground from "@/components/ui/AnimatedBackground"
 import LoadingSpinner from "@/components/ui/LoadingSpinner"
 
@@ -21,7 +21,7 @@ export default function DriverPageLayout({
   if (loading) {
     return (
       <AnimatedBackground>
-        <NavBar />
+        <DriverNavBar />
         <LoadingSpinner fullScreen size={32} />
       </AnimatedBackground>
     )
@@ -29,7 +29,7 @@ export default function DriverPageLayout({
 
   return (
     <AnimatedBackground>
-      <NavBar />
+      <DriverNavBar />
       <div
         className={`min-h-screen py-24 px-4 flex flex-col items-center ${className}`}
       >

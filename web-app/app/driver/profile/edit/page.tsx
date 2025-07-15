@@ -14,7 +14,7 @@ import { ArrowLeft, Car } from "lucide-react"
 import { AUTH } from "@/constants/endpoints"
 import axios from "axios"
 import { useAuthContext } from "@/context/AuthProvider"
-import useAxiosPrivate from "@/hooks/useAxiosPrivate"
+import api from "@/utils/api"
 import { updateProfile } from "@/lib/authFunctions"
 
 interface ProfileData {
@@ -42,7 +42,7 @@ function EditProfile() {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [avatar, setAvatar] = useState<File | null>(null)
 
-  const privateApi = useAxiosPrivate()
+  // Using api instance directly
 
   useEffect(() => {
     if (user?.user) {
@@ -102,7 +102,7 @@ function EditProfile() {
         formDataObj.append("avatar", avatar)
 
         try {
-          await privateApi.post(AUTH.UPLOAD_PROFILE_PICTURE, formDataObj, {
+          await api.post(AUTH.UPLOAD_PROFILE_PICTURE, formDataObj, {
             headers: {
               "Content-Type": "multipart/form-data",
             },

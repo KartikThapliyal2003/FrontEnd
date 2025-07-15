@@ -9,7 +9,7 @@ import ContentCard from "@/components/driver/ContentCard"
 import DocumentUploadItem from "@/components/driver/DocumentUploadItem"
 import { AUTH } from "@/constants/endpoints"
 import axios from "axios"
-import useAxiosPrivate from "@/hooks/useAxiosPrivate"
+import api from "@/utils/api"
 
 function DocumentsUpload() {
   const router = useRouter()
@@ -19,7 +19,7 @@ function DocumentsUpload() {
     rcBook: null as File | null,
     drivingLicense: null as File | null,
   })
-  const privateApi = useAxiosPrivate()
+  // Using api instance directly
 
   const handleFileChange = (type: keyof typeof files, file: File) => {
     setFiles((prev) => ({ ...prev, [type]: file }))
@@ -41,7 +41,7 @@ function DocumentsUpload() {
       formData.append("rcBook", files.rcBook)
       formData.append("drivingLicense", files.drivingLicense)
 
-      await privateApi.post(AUTH.UPLOAD_DRIVER_DOCUMENT, formData, {
+      await api.post(AUTH.UPLOAD_DRIVER_DOCUMENT, formData, {
         headers: {
           "Content-Type": "multipart/form-data",
         },

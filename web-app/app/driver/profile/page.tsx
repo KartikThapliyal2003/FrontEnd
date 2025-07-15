@@ -75,10 +75,10 @@ function Profile() {
           <div className="bg-white rounded-2xl shadow-sm overflow-hidden border border-gray-100">
             <div className="bg-gradient-to-r from-gray-50 to-white border-b border-gray-100">
               <ProfileHeader
-                name={user.user.name}
-                email={user.user.email}
+                name={user.users.name || ""}
+                email={user.users.email || ""}
                 isEmailVerified={true}
-                avatarUrl={user.user.profile_picture}
+                avatarUrl={user.users.profile_picture}
               />
               <div className="px-8 py-4">
                 <ProfileActions
@@ -106,19 +106,19 @@ function Profile() {
                   <div className="space-y-6">
                     <InfoItem
                       label="Phone"
-                      value={user.user.phone}
+                      value={user.users.phone || ""}
                       icon={Phone}
                       className="text-lg"
                     />
                     <InfoItem
                       label="Address"
-                      value={user.address}
+                      value={user.address || ""}
                       icon={MapPin}
                       className="text-lg"
                     />
                     <InfoItem
                       label="Member Since"
-                      value={new Date(user.created_at).toLocaleDateString(
+                      value={new Date(user.created_at || "").toLocaleDateString(
                         "en-US",
                         {
                           year: "numeric",
@@ -249,11 +249,7 @@ function Profile() {
                     />
                     <DocumentItem
                       title="Vehicle Registration"
-                      url={user.registration_file_path}
-                    />
-                    <DocumentItem
-                      title="Aadhar Card"
-                      url={user.adhar_card_file_path}
+                      url={user.rc_file_path}
                     />
                   </div>
 

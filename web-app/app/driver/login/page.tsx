@@ -72,7 +72,7 @@ export default function AuthPage() {
     documents: null,
     address: "",
   })
-  const { fetchUser } = useAuthContext()
+  const { fetchUser, setAccessToken } = useAuthContext()
 
   const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setPhone(e.target.value)
@@ -136,11 +136,15 @@ export default function AuthPage() {
       setIsSubmitting(true)
       const response = await verifyOtp(fullPhone, otpString, true)
 
+      // Set the access token in the auth context
+      if (response.access_token) {
+        setAccessToken(response.access_token)
+      }
+
       if (response.isNewUser) {
         setIsNewUser(true)
         setCurrentStep("profile")
       } else {
-        await fetchUser()
         router.push("/driver/profile")
       }
     } catch (error) {

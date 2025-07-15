@@ -33,13 +33,13 @@ const SettingsScreen = () => {
       id: "documents",
       icon: FolderOpen,
       title: "Documents",
-      onPress: () => router.push("/documents"),
+      onPress: () => router.push("/(settings)/documents"),
     },
     {
       id: "vehicle",
       icon: Car,
       title: "Vehicle Details",
-      onPress: () => router.push("/vehicle-details"),
+      onPress: () => router.push("/(settings)/vehicle-details"),
     },
     {
       id: "language",

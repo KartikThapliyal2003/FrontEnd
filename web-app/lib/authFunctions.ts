@@ -13,7 +13,7 @@ export const signOut = async (): Promise<void> => {
 
 export const getUserFromDB = async () => {
   try {
-    const response = await api.get(AUTH.PROFILE)
+    const response = await api.get(AUTH.DRIVER_PROFILE)
     return response.data
   } catch (error) {
     console.error("Error fetching user:", error)
@@ -38,20 +38,18 @@ export const verifyOtp = async (
     otp,
     isDriver,
   })
+  
+  // Store the access token in localStorage
+  if (response.data.access_token) {
+    if (typeof window !== "undefined") {
+      localStorage.setItem("access_token", response.data.access_token)
+    }
+  }
+  
   return response.data
 }
 
-// Refresh token function
-export const refreshAccessToken = async (): Promise<string | null> => {
-  try {
-    // The refresh token will be automatically sent in the cookie
-    const response = await api.post(AUTH.REFRESH_TOKEN)
-    return response.data.access_token
-  } catch (error) {
-    console.error("Error refreshing token:", error)
-    return null
-  }
-}
+// Refresh token function is now handled in api.ts
 
 export interface ProfileUpdateData {
   name?: string
@@ -146,6 +144,7 @@ export const deleteVehicle = async (vehicleId: string) => {
 
 export interface UserResponse {
   isNewUser: boolean
+  access_token?: string
   token?: string
   userId?: string
 }

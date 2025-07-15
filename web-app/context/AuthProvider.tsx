@@ -1,9 +1,8 @@
 "use client"
 
 import { AUTH } from "@/constants/endpoints"
-import useAxiosPrivate from "@/hooks/useAxiosPrivate"
-import useRefreshToken from "@/hooks/useRefreshToken"
-import { signOut } from "@/lib/authFunctions"
+import { getUserFromDB, signOut } from "@/lib/authFunctions"
+import { Database } from "@/types/supabase"
 import api from "@/utils/api"
 import {
   createContext,
@@ -11,7 +10,6 @@ import {
   SetStateAction,
   useContext,
   useEffect,
-  useLayoutEffect,
   useState,
 } from "react"
 
@@ -22,44 +20,62 @@ type AuthProviderPropType = {
 interface AuthType {
   accessToken: string | null
   setAccessToken: Dispatch<SetStateAction<string | null>>
-  user: UserType | undefined
+  user: DriverType | undefined
   isLoadingContextUser: boolean
   fetchUser: () => Promise<void>
+  logout: () => Promise<void>
 }
+
+type DriverDB = Database["public"]["Tables"]["drivers"]["Row"]
+interface DriverType extends DriverDB {
+  users: UserType
+}
+
 interface UserType {
-  adhar_card_file_path: null
-  adhar_card_number: null
-  average_rating: number
-  created_at: string
-  current_location: null
-  documents_rejection_reason: null
-  documents_verification_date: null
-  documents_verification_status: string
-  documents_verified_by: null
-  driver_id: string
-  insurance_document_number: null
-  insurance_expiry_date: null
-  insurance_file_path: null
-  is_available: boolean
-  license_document_number: null
-  license_expiry_date: null
-  license_file_path: null
-  license_number: null
-  registration_document_number: null
-  registration_expiry_date: null
-  registration_file_path: null
-  total_rides: number
-  updated_at: string
-  address: string
-  user: {
-    email: string
-    name: string
-    phone: string
-    profile_picture: null
-    status: string
-    user_id: string
-  }
+  user_id: string | null
+  name: string | null
+  phone: string | null
+  email: string | null
+  profile_picture: string | null
+  status: string | null
+  created_at: string | null
+  updated_at: string | null
 }
+
+// interface Driver2Type {
+//   adhar_card_file_path: null
+//   adhar_card_number: null
+//   average_rating: number
+//   created_at: string
+//   current_location: null
+//   documents_rejection_reason: null
+//   documents_verification_date: null
+//   documents_verification_status: string
+//   documents_verified_by: null
+//   driver_id: string
+//   insurance_document_number: null
+//   insurance_expiry_date: null
+//   insurance_file_path: null
+//   is_available: boolean
+//   license_document_number: null
+//   license_expiry_date: null
+//   license_file_path: null
+//   license_number: null
+//   registration_document_number: null
+//   registration_expiry_date: null
+//   registration_file_path: null
+//   total_rides: number
+//   updated_at: string
+//   address: string
+//   user: {
+//     email: string
+//     name: string
+//     phone: string
+//     profile_picture: null
+//     status: string
+//     user_id: string
+//   }
+// }
 
 const AuthContext = createContext<AuthType | undefined>(undefined)
 
@@ -71,19 +87,47 @@ export const useAuthContext = () => {
   return context
 }
 
+// Function to get the access token from localStorage
+const getAccessToken = (): string | null => {
+  if (typeof window !== "undefined") {
+    return localStorage.getItem("access_token")
+  }
+  return null
+}
+
+// Function to set the access token in localStorage
+const setAccessTokenInStorage = (token: string | null): void => {
+  if (typeof window !== "undefined") {
+    if (token) {
+      localStorage.setItem("access_token", token)
+    } else {
+      localStorage.removeItem("access_token")
+    }
+  }
+}
+
 export const AuthProvider = ({ children }: AuthProviderPropType) => {
   const [accessToken, setAccessToken] = useState<string | null>(null)
-  const [user, setUser] = useState<any | undefined>(undefined)
-  const [isLoadingContextUser, setIsLoadingContextUser] =
-    useState<boolean>(true)
-  const privateApi = useAxiosPrivate()
+  const [user, setUser] = useState<DriverType | undefined>(undefined)
+  const [isLoadingContextUser, setIsLoadingContextUser] = useState<boolean>(true)
+
+  // Initialize access token from localStorage on mount
+  useEffect(() => {
+    const token = getAccessToken()
+    setAccessToken(token)
+  }, [])
+
+  // Sync access token with localStorage whenever it changes
+  useEffect(() => {
+    setAccessTokenInStorage(accessToken)
+  }, [accessToken])
 
   const fetchUser = async () => {
     try {
-      console.log("Ran fetchuser")
-      const fetchedUser = await privateApi.get(AUTH.DRIVER_PROFILE)
+      setIsLoadingContextUser(true)
+      const fetchedUser = await getUserFromDB()
       if (fetchedUser) {
-        setUser(fetchedUser.data)
+        setUser(fetchedUser)
       } else {
         setUser(undefined)
       }
@@ -94,48 +138,35 @@ export const AuthProvider = ({ children }: AuthProviderPropType) => {
       setIsLoadingContextUser(false)
     }
   }
-  useEffect(() => {
-    setIsLoadingContextUser(true)
-    fetchUser()
-  }, [accessToken])
-  const refresh = useRefreshToken()
 
-  useLayoutEffect(() => {
-    const requestIntercept = api.interceptors.request.use(
-      (config) => {
-        console.log("Access token:", accessToken)
-        if (!config.headers["Authorization"]) {
-          config.headers["Authorization"] = `Bearer ${accessToken}`
-        }
-        return config
-      },
-      (error) => Promise.reject(error)
-    )
-
-    const responseIntercept = api.interceptors.response.use(
-      (response) => response,
-      async (error) => {
-        const prevRequest = error?.config
-        if (error?.response?.status === 401 && !prevRequest?.sent) {
-          prevRequest.sent = true
-          const newAccessToken = await refresh()
-          setAccessToken(newAccessToken)
-          prevRequest.headers["Authorization"] = `Bearer ${newAccessToken}`
-          return api(prevRequest)
-        } else if (error?.response?.status === 403 && prevRequest?.sent) {
-          setAccessToken(null)
-          await signOut()
-          setUser(undefined)
-        }
-        return Promise.reject(error)
-      }
-    )
-
-    return () => {
-      api.interceptors.request.eject(requestIntercept)
-      api.interceptors.response.eject(responseIntercept)
+  const logout = async () => {
+    try {
+      await signOut()
+    } catch (error) {
+      console.error("Error during logout:", error)
+    } finally {
+      setAccessToken(null)
+      setUser(undefined)
     }
-  }, [accessToken, refresh])
+  }
+
+  // Fetch user when access token changes
+  useEffect(() => {
+    if (accessToken) {
+      fetchUser()
+    } else {
+      setUser(undefined)
+      setIsLoadingContextUser(false)
+    }
+  }, [accessToken])
+
+  // Auto-fetch user on mount if token exists
+  useEffect(() => {
+    const token = getAccessToken()
+    if (token && !user) {
+      fetchUser()
+    }
+  }, [])
 
   return (
     <AuthContext.Provider
@@ -145,6 +176,7 @@ export const AuthProvider = ({ children }: AuthProviderPropType) => {
         setAccessToken,
         isLoadingContextUser,
         fetchUser,
+        logout,
       }}
     >
       {children}
