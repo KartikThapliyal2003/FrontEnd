@@ -55,7 +55,7 @@ export default async function DashboardPage() {
               title="Pending Verifications"
               description="Review driver applications and document verifications"
               icon={Clock}
-              href="/drivers"
+              href="/pending-drivers"
               variant="default"
             />
             <QuickActionCard
