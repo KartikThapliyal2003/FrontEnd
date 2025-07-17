@@ -45,13 +45,8 @@ const navigationItems = [
     icon: Route,
   },
   {
-    title: "Pricing",
-    href: "/pricing",
-    icon: DollarSign,
-  },
-  {
-    title: "Settings",
-    href: "/settings",
+    title: "Configure",
+    href: "/configure",
     icon: Settings,
   },
 ];

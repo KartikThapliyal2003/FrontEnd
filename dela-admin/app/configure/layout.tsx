@@ -1,6 +1,6 @@
 import { AdminLayout } from "@/components/admin-layout";
 
-export default function SettingsLayout({
+export default function ConfigureLayout({
   children,
 }: {
   children: React.ReactNode;
