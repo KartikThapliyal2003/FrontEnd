@@ -19,6 +19,7 @@ import {
   Car, 
   Route, 
   Settings,
+  DollarSign,
   LogOut
 } from "lucide-react";
 
@@ -44,8 +45,13 @@ const navigationItems = [
     icon: Route,
   },
   {
-    title: "Configure",
-    href: "/configure",
+    title: "Pricing",
+    href: "/pricing",
+    icon: DollarSign,
+  },
+  {
+    title: "Settings",
+    href: "/settings",
     icon: Settings,
   },
 ];

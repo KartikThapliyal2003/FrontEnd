@@ -27,30 +27,30 @@ export default async function DashboardPage() {
   }
 
   return (
-    <div className="flex-1 w-full flex flex-col gap-8">
+    <div className="space-y-8">
       {/* Header */}
-      <div className="w-full">
+      <div>
         <h1 className="text-3xl font-bold">Admin Dashboard</h1>
         <p className="text-muted-foreground">Welcome back! Here's what's happening today.</p>
       </div>
 
-      {/* Stats Cards */}
-      <div className="w-full">
+      {/* Stats Cards - Top */}
+      <div>
         <h2 className="text-xl font-semibold mb-4">Overview</h2>
         <DashboardStats />
       </div>
 
-      {/* Charts and Quick Actions */}
-      <div className="grid gap-8 lg:grid-cols-2">
-        {/* Trips Chart */}
-        <div className="w-full">
+      {/* Main Content - Graph on Left, Quick Actions on Right */}
+      <div className="grid gap-8 lg:grid-cols-3">
+        {/* Trips Chart - Takes 2/3 of the space */}
+        <div className="lg:col-span-2">
           <TripsChart />
         </div>
 
-        {/* Quick Actions */}
-        <div className="w-full">
+        {/* Quick Actions - Takes 1/3 of the space */}
+        <div>
           <h2 className="text-xl font-semibold mb-4">Quick Actions</h2>
-          <div className="grid gap-4">
+          <div className="space-y-4">
             <QuickActionCard
               title="Manage Users"
               description="View and manage user accounts, profiles, and settings"
@@ -91,7 +91,7 @@ export default async function DashboardPage() {
       </div>
 
       {/* Recent Activity */}
-      <div className="w-full">
+      <div>
         <h2 className="text-xl font-semibold mb-4">Recent Activity</h2>
         <div className="bg-muted/20 rounded-lg p-6">
           <p className="text-muted-foreground text-center">
