@@ -3,7 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { DashboardStats } from "@/components/dashboard-stats";
 import { TripsChart } from "@/components/trips-chart";
 import { QuickActionCard } from "@/components/quick-action-card";
-import { Users, Car, Route, Settings, DollarSign, Shield } from "lucide-react";
+import { Users, Car, Route, Clock, Shield } from "lucide-react";
 
 export default async function DashboardPage() {
   const supabase = await createClient();
@@ -52,38 +52,31 @@ export default async function DashboardPage() {
           <h2 className="text-xl font-semibold mb-4">Quick Actions</h2>
           <div className="space-y-4">
             <QuickActionCard
-              title="Manage Users"
-              description="View and manage user accounts, profiles, and settings"
-              icon={Users}
-              href="/users"
+              title="Pending Verifications"
+              description="Review driver applications and document verifications"
+              icon={Clock}
+              href="/drivers"
               variant="default"
             />
             <QuickActionCard
-              title="Driver Management"
-              description="Review driver applications, verify documents, and manage driver status"
-              icon={Car}
-              href="/drivers"
-              variant="outline"
-            />
-            <QuickActionCard
-              title="Trip History"
+              title="View Trips"
               description="View all trips, track performance, and analyze ride data"
               icon={Route}
               href="/trips"
               variant="outline"
             />
             <QuickActionCard
-              title="Pricing Management"
-              description="Configure fare rates, promotional offers, and pricing rules"
-              icon={DollarSign}
-              href="/pricing"
+              title="View Drivers"
+              description="Manage driver accounts, status, and performance"
+              icon={Car}
+              href="/drivers"
               variant="outline"
             />
             <QuickActionCard
-              title="System Settings"
-              description="Configure system preferences, security settings, and integrations"
-              icon={Settings}
-              href="/settings"
+              title="View Users"
+              description="View and manage user accounts, profiles, and settings"
+              icon={Users}
+              href="/users"
               variant="outline"
             />
           </div>

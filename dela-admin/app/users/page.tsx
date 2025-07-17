@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { UsersTable } from "@/components/users-table";
 
 export default async function UsersPage() {
   const supabase = await createClient();
@@ -13,7 +14,7 @@ export default async function UsersPage() {
   const { data: adminCheck, error: adminError } = await supabase
     .from('users')
     .select('is_admin')
-    .eq('phone', data.claims.phone)
+    .eq('phone', "+" + data.claims.phone)
     .single();
 
   if (adminError || !adminCheck?.is_admin) {
@@ -22,17 +23,13 @@ export default async function UsersPage() {
   }
 
   return (
-    <div className="flex-1 w-full flex flex-col gap-8">
-      <div className="w-full">
+    <div className="space-y-8">
+      <div>
         <h1 className="text-3xl font-bold">User Management</h1>
         <p className="text-muted-foreground">Manage user accounts and profiles</p>
       </div>
       
-      <div className="bg-muted/20 rounded-lg p-6">
-        <p className="text-muted-foreground text-center">
-          User management interface is coming soon. This will include user listing, profile management, and account settings.
-        </p>
-      </div>
+      <UsersTable />
     </div>
   );
 } 

@@ -118,34 +118,30 @@ export function DashboardStats() {
 
   return (
     <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-      <StatsCard
-        title="Active Trips"
-        value={stats.activeTrips.toString()}
-        description="Currently in progress"
-        icon={Route}
-        trend={{ value: 12, isPositive: true }}
-      />
-      <StatsCard
-        title="Today's Trips"
-        value={stats.todayTrips.toString()}
-        description="Completed today"
-        icon={TrendingUp}
-        trend={{ value: 8, isPositive: true }}
-      />
-      <StatsCard
-        title="Drivers Online"
-        value={stats.driversOnline.toString()}
-        description="Available drivers"
-        icon={Car}
-        trend={{ value: 5, isPositive: false }}
-      />
-      <StatsCard
-        title="Today's Revenue"
-        value={`₹${stats.todayRevenue.toLocaleString()}`}
-        description="Total earnings today"
-        icon={DollarSign}
-        trend={{ value: 15, isPositive: true }}
-      />
+              <StatsCard
+          title="Active Trips"
+          value={stats.activeTrips.toString()}
+          description="Currently in progress"
+          icon={Route}
+        />
+        <StatsCard
+          title="Today's Trips"
+          value={stats.todayTrips.toString()}
+          description="Completed today"
+          icon={TrendingUp}
+        />
+        <StatsCard
+          title="Drivers Online"
+          value={stats.driversOnline.toString()}
+          description="Available drivers"
+          icon={Car}
+        />
+        <StatsCard
+          title="Today's Revenue"
+          value={`₹${stats.todayRevenue.toLocaleString()}`}
+          description="Total earnings today"
+          icon={DollarSign}
+        />
     </div>
   );
 } 

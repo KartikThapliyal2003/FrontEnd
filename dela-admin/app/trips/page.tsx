@@ -13,7 +13,7 @@ export default async function TripsPage() {
   const { data: adminCheck, error: adminError } = await supabase
     .from('users')
     .select('is_admin')
-    .eq('phone', data.claims.phone)
+    .eq('phone', "+" + data.claims.phone)
     .single();
 
   if (adminError || !adminCheck?.is_admin) {

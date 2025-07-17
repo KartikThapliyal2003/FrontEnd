@@ -6,13 +6,9 @@ interface StatsCardProps {
   value: string | number;
   description?: string;
   icon: LucideIcon;
-  trend?: {
-    value: number;
-    isPositive: boolean;
-  };
 }
 
-export function StatsCard({ title, value, description, icon: Icon, trend }: StatsCardProps) {
+export function StatsCard({ title, value, description, icon: Icon }: StatsCardProps) {
   return (
     <Card>
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -23,17 +19,6 @@ export function StatsCard({ title, value, description, icon: Icon, trend }: Stat
         <div className="text-2xl font-bold">{value}</div>
         {description && (
           <p className="text-xs text-muted-foreground">{description}</p>
-        )}
-        {trend && (
-          <div className="flex items-center space-x-1 text-xs">
-            <span className={trend.isPositive ? "text-green-600" : "text-red-600"}>
-              {trend.isPositive ? "↗" : "↘"}
-            </span>
-            <span className={trend.isPositive ? "text-green-600" : "text-red-600"}>
-              {trend.value}%
-            </span>
-            <span className="text-muted-foreground">from last period</span>
-          </div>
         )}
       </CardContent>
     </Card>
