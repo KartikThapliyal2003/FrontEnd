@@ -271,15 +271,15 @@ export function DriverProfileModal({
           </Card>
 
           {/* Vehicle Information */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center space-x-2">
-                <Car className="h-5 w-5" />
-                <span>Vehicle Information</span>
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center space-x-2">
+                  <Car className="h-5 w-5" />
+                  <span>Vehicle Information</span>
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="flex items-center space-x-3">
                   <Car className="h-4 w-4 text-muted-foreground" />
                   <div>
@@ -307,10 +307,10 @@ export function DriverProfileModal({
                     <p className="text-sm font-medium">License Plate</p>
                     <p className="text-sm text-muted-foreground">{driver.vehicle?.license_plate || 'N/A'}</p>
                   </div>
+                  </div>
                 </div>
-              </div>
-            </CardContent>
-          </Card>
+              </CardContent>
+            </Card>
 
           {/* Performance Stats */}
           <Card>

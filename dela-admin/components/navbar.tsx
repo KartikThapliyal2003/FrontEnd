@@ -71,8 +71,9 @@ export function Navbar() {
                 
                 return (
                   <NavigationMenuItem key={item.href}>
-                    <Link href={item.href} passHref>
-                      <NavigationMenuLink
+                    <NavigationMenuLink asChild>
+                      <Link 
+                        href={item.href}
                         className={cn(
                           navigationMenuTriggerStyle(),
                           "flex items-center space-x-2",
@@ -81,8 +82,8 @@ export function Navbar() {
                       >
                         <Icon className="h-4 w-4" />
                         <span>{item.title}</span>
-                      </NavigationMenuLink>
-                    </Link>
+                      </Link>
+                    </NavigationMenuLink>
                   </NavigationMenuItem>
                 );
               })}

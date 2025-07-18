@@ -390,13 +390,13 @@ export function TripsTable({ selectedDriverId }: { selectedDriverId?: string }) 
             
             {/* Search and Filters */}
             <div className="flex flex-col lg:flex-row gap-4">
-              <SearchInput
+            <SearchInput
                 placeholder="Search by passenger, driver, or address..."
-                value={searchQuery}
-                onChange={setSearchQuery}
+              value={searchQuery}
+              onChange={setSearchQuery}
                 className="lg:max-w-md"
-              />
-              
+            />
+
               <div className="flex flex-wrap gap-2">
                 {/* Status Filter */}
                 <Select value={statusFilter} onValueChange={setStatusFilter}>
@@ -427,19 +427,19 @@ export function TripsTable({ selectedDriverId }: { selectedDriverId?: string }) 
                 </Select>
 
                 {/* Driver Filter */}
-                <Select value={driverFilter} onValueChange={setDriverFilter}>
+                  <Select value={driverFilter} onValueChange={setDriverFilter}>
                   <SelectTrigger className="w-[160px]">
                     <SelectValue placeholder="Driver" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">All Drivers</SelectItem>
-                    {drivers.map((driver) => (
-                      <SelectItem key={driver.driver_id} value={driver.driver_id}>
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All Drivers</SelectItem>
+                      {drivers.map((driver) => (
+                        <SelectItem key={driver.driver_id} value={driver.driver_id}>
                         {driver.user?.name || 'Unknown'}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
 
                 {/* Passenger Filter */}
                 <Select value={passengerFilter} onValueChange={setPassengerFilter}>
@@ -482,15 +482,15 @@ export function TripsTable({ selectedDriverId }: { selectedDriverId?: string }) 
                     </Button>
                   </PopoverTrigger>
                   <PopoverContent className="w-auto p-0" align="start">
-                                          <Calendar
-                        initialFocus
+                    <Calendar
+                      initialFocus
                         mode="range"
                         defaultMonth={dateRange.from}
                         selected={dateRange}
                         onSelect={handleDateRangeSelect}
                         numberOfMonths={2}
                         className="rounded-lg border shadow-sm"
-                      />
+                    />
                   </PopoverContent>
                 </Popover>
 
@@ -553,9 +553,9 @@ export function TripsTable({ selectedDriverId }: { selectedDriverId?: string }) 
                       </TableCell>
                       <TableCell>{getStatusBadge(trip.status)}</TableCell>
                       <TableCell>{formatDistance(trip.distance)}</TableCell>
-                      <TableCell>
+                                          <TableCell>
                         <span className="text-sm">₹{trip.total_fare || trip.base_fare || 0}</span>
-                      </TableCell>
+                    </TableCell>
                       <TableCell>
                         {new Date(trip.created_at).toLocaleDateString()}
                       </TableCell>

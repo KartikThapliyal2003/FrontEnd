@@ -146,14 +146,14 @@ export function DriversTable() {
   const handleDriverUpdate = async () => {
     // Refresh drivers data
     try {
-              const { data, error } = await supabase
-          .from('drivers')
-          .select(`
-            *,
-            user:users(name, phone, email),
+      const { data, error } = await supabase
+        .from('drivers')
+        .select(`
+          *,
+          user:users(name, phone, email),
             vehicles(vehicle_type, model, year, license_plate)
-          `)
-          .order('created_at', { ascending: false });
+        `)
+        .order('created_at', { ascending: false });
 
       if (error) {
         console.error('Error fetching drivers:', error);
@@ -235,19 +235,19 @@ export function DriversTable() {
           {filteredDrivers.length > 0 ? (
             <div className="rounded-md border">
               <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Name</TableHead>
-                    <TableHead>Phone</TableHead>
-                    <TableHead>License</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Verification</TableHead>
-                    <TableHead>Rides</TableHead>
-                    <TableHead>Rating</TableHead>
-                    <TableHead>Joined</TableHead>
-                    <TableHead>Actions</TableHead>
-                  </TableRow>
-                </TableHeader>
+                              <TableHeader>
+                <TableRow>
+                  <TableHead>Name</TableHead>
+                  <TableHead>Phone</TableHead>
+                  <TableHead>License</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead>Verification</TableHead>
+                  <TableHead>Rides</TableHead>
+                  <TableHead>Rating</TableHead>
+                  <TableHead>Joined</TableHead>
+                  <TableHead>Actions</TableHead>
+                </TableRow>
+              </TableHeader>
                 <TableBody>
                   {filteredDrivers.map((driver) => (
                     <TableRow 
@@ -260,8 +260,8 @@ export function DriversTable() {
                           <p className="font-medium">{driver.user?.name || 'N/A'}</p>
                           <p className="text-sm text-muted-foreground">{driver.user?.email || 'N/A'}</p>
                         </div>
-                      </TableCell>
-                      <TableCell>{driver.user?.phone || 'N/A'}</TableCell>
+                    </TableCell>
+                    <TableCell>{driver.user?.phone || 'N/A'}</TableCell>
                       <TableCell className="font-mono text-sm">{driver.license_number || 'N/A'}</TableCell>
                       <TableCell>{getOnlineStatus(driver.is_online, driver.is_available)}</TableCell>
                       <TableCell>{getVerificationBadge(driver.verification_status)}</TableCell>
@@ -269,10 +269,10 @@ export function DriversTable() {
                       <TableCell>
                         <span className="text-sm">{driver.average_rating?.toFixed(1) || '0.0'}</span>
                       </TableCell>
-                      <TableCell>
-                        {new Date(driver.created_at).toLocaleDateString()}
-                      </TableCell>
-                      <TableCell>
+                                          <TableCell>
+                      {new Date(driver.created_at).toLocaleDateString()}
+                    </TableCell>
+                    <TableCell>
                         <div className="flex items-center space-x-2">
                           <Button
                             size="sm"
@@ -284,21 +284,21 @@ export function DriversTable() {
                           >
                             <Eye className="h-4 w-4" />
                           </Button>
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleViewRides(driver.driver_id);
-                            }}
-                          >
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleViewRides(driver.driver_id);
+                          }}
+                        >
                             <Car className="h-4 w-4" />
-                          </Button>
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
+                        </Button>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
               </Table>
             </div>
           ) : (
