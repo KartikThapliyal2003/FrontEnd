@@ -5,7 +5,7 @@ import {
   TouchableOpacity,
   Image,
 } from "react-native"
-import { Upload, FileText, X } from "lucide-react-native"
+import { Upload, X } from "lucide-react-native"
 import { Colours } from "@/constants/colours"
 
 interface DocumentUploadSectionProps {
@@ -48,26 +48,20 @@ const DocumentUploadSection = ({
             Click to upload or drag and drop
           </Text>
           <Text className="text-xs text-gray-500 mt-1">
-            Accepted formats: JPG, PNG, PDF
+            Accepted formats: JPG, PNG
           </Text>
         </TouchableOpacity>
       ) : (
         <View className="relative p-4 bg-gray-50 rounded-xl">
           <View className="flex-row items-center gap-3">
             <View className="flex-shrink-0">
-              {fileName?.toLowerCase().endsWith('.pdf') ? (
-                <View className="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center">
-                  <FileText size={24} color={Colours.primary} />
-                </View>
-              ) : (
-                <View className="relative w-12 h-12 rounded-lg overflow-hidden">
-                  <Image
-                    source={{ uri: file }}
-                    className="w-12 h-12 rounded-lg"
-                    resizeMode="cover"
-                  />
-                </View>
-              )}
+              <View className="relative w-12 h-12 rounded-lg overflow-hidden">
+                <Image
+                  source={{ uri: file }}
+                  className="w-12 h-12 rounded-lg"
+                  resizeMode="cover"
+                />
+              </View>
             </View>
             <View className="flex-1 min-w-0">
               <Text className="text-sm font-pmedium text-gray-900 truncate">

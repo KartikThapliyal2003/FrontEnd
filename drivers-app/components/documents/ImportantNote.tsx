@@ -13,7 +13,7 @@ const ImportantNote = () => {
       <Text className="text-sm text-blue-600">
         • All documents should be clear and readable{'\n'}
         • File size should not exceed 5MB each{'\n'}
-        • Accepted formats: JPG, PNG, PDF{'\n'}
+        • Accepted formats: JPG, PNG{'\n'}
         • Make sure all document numbers and expiry dates are correct{'\n'}
         • Documents will be verified within 24-48 hours
       </Text>

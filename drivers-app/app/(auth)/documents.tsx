@@ -44,7 +44,7 @@ const DocumentsScreen = () => {
   const pickDocument = async (type: 'license' | 'insurance' | 'rc') => {
     try {
       const result = await DocumentPicker.getDocumentAsync({
-        type: ['application/pdf', 'image/*'],
+        type: ['image/*'],
         copyToCacheDirectory: true,
       })
 
@@ -118,8 +118,8 @@ const DocumentsScreen = () => {
       // Add license file
       formData.append("licenseFile", {
         uri: licenseFile,
-        type: "application/pdf",
-        name: "license.pdf",
+        type: "image/jpeg",
+        name: "license.jpg",
       } as any)
       formData.append("licenseNumber", licenseNumber)
       formData.append("licenseExpiryDate", licenseExpiryDate)
@@ -127,8 +127,8 @@ const DocumentsScreen = () => {
       // Add insurance file
       formData.append("insuranceFile", {
         uri: insuranceFile,
-        type: "application/pdf",
-        name: "insurance.pdf",
+        type: "image/jpeg",
+        name: "insurance.jpg",
       } as any)
       formData.append("insuranceNumber", insuranceNumber)
       formData.append("insuranceExpiryDate", insuranceExpiryDate)
@@ -137,8 +137,8 @@ const DocumentsScreen = () => {
       if (rcFile && rcNumber) {
         formData.append("rcFile", {
           uri: rcFile,
-          type: "application/pdf",
-          name: "rc.pdf",
+          type: "image/jpeg",
+          name: "rc.jpg",
         } as any)
         formData.append("rcNumber", rcNumber)
         if (rcExpiryDate) {
