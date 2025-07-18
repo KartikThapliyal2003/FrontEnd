@@ -1,10 +1,15 @@
 import React, { useState, useEffect, useCallback } from "react"
-import { View, Text, ScrollView, ActivityIndicator, RefreshControl, TouchableOpacity, Image } from "react-native"
+import { View, Text, ScrollView, ActivityIndicator, RefreshControl, TouchableOpacity, Image, Modal } from "react-native"
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context"
-import { ArrowLeft, FileText, AlertCircle, Download, Eye } from "lucide-react-native"
+import { ArrowLeft, FileText, AlertCircle, Download, Eye, Edit, X } from "lucide-react-native"
 import { useRouter } from "expo-router"
 import { useUserContext } from "@/context/userContextProvider"
 import { Colours } from "@/constants/colours"
+import * as DocumentPicker from "expo-document-picker"
+import { uploadDriverDocuments } from "@/lib/auth"
+import { showErrorToast, showSuccessToast } from "@/utils/toast"
+import CustomButton from "@/components/custom-button"
+import { DocumentCard, ImportantNote } from "@/components/documents"
 
 type DocumentType = {
   id: string
@@ -20,12 +25,34 @@ type DocumentType = {
 }
 
 const DocumentsScreen = () => {
-  const { user } = useUserContext()
+  const { user, fetchUser } = useUserContext()
   const [documents, setDocuments] = useState<DocumentType[]>([])
   const [loading, setLoading] = useState(true)
   const [refreshing, setRefreshing] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [showEditModal, setShowEditModal] = useState(false)
+  const [isUpdating, setIsUpdating] = useState(false)
+  const [refreshKey, setRefreshKey] = useState(0)
   const router = useRouter()
+
+  // Edit document states
+  const [licenseFile, setLicenseFile] = useState<string | null>(null)
+  const [licenseFileName, setLicenseFileName] = useState<string | null>(null)
+  const [licenseNumber, setLicenseNumber] = useState("")
+  const [licenseExpiryDate, setLicenseExpiryDate] = useState("")
+  const [showLicenseDatePicker, setShowLicenseDatePicker] = useState(false)
+  
+  const [insuranceFile, setInsuranceFile] = useState<string | null>(null)
+  const [insuranceFileName, setInsuranceFileName] = useState<string | null>(null)
+  const [insuranceNumber, setInsuranceNumber] = useState("")
+  const [insuranceExpiryDate, setInsuranceExpiryDate] = useState("")
+  const [showInsuranceDatePicker, setShowInsuranceDatePicker] = useState(false)
+  
+  const [rcFile, setRcFile] = useState<string | null>(null)
+  const [rcFileName, setRcFileName] = useState<string | null>(null)
+  const [rcNumber, setRcNumber] = useState("")
+  const [rcExpiryDate, setRcExpiryDate] = useState("")
+  const [showRcDatePicker, setShowRcDatePicker] = useState(false)
 
   const fetchDocuments = useCallback(async () => {
     try {
@@ -43,6 +70,12 @@ const DocumentsScreen = () => {
       // License Document
       if (user.license_file_path || user.license_document_number) {
         console.log("License document found:", user.license_file_path, user.license_document_number)
+        console.log("User data for documents:", {
+          license_file_path: user.license_file_path,
+          insurance_file_path: user.insurance_file_path,
+          rc_file_path: user.rc_file_path,
+          documents_verification_status: user.documents_verification_status
+        })
         driverDocuments.push({
           id: 'license',
           name: 'Driving License',
@@ -101,12 +134,191 @@ const DocumentsScreen = () => {
   const onRefresh = useCallback(async () => {
     setRefreshing(true)
     await fetchDocuments()
+    setRefreshKey(prev => prev + 1) // Force re-render of document images
     setRefreshing(false)
   }, [fetchDocuments])
 
   useEffect(() => {
     fetchDocuments()
   }, [fetchDocuments])
+
+  // Initialize edit form when user data changes
+  useEffect(() => {
+    if (user) {
+      setLicenseNumber(user.license_document_number || "")
+      setLicenseExpiryDate(user.license_expiry_date || "")
+      setInsuranceNumber(user.insurance_document_number || "")
+      setInsuranceExpiryDate(user.insurance_expiry_date || "")
+      setRcNumber(user.rc_number || "")
+      setRcExpiryDate(user.rc_expiry_date || "")
+    }
+  }, [user])
+
+  // Refresh documents when user data changes
+  useEffect(() => {
+    if (user) {
+      fetchDocuments()
+    }
+  }, [user, fetchDocuments])
+
+  // Reset form when modal opens
+  const openEditModal = () => {
+    if (user) {
+      setLicenseNumber(user.license_document_number || "")
+      setLicenseExpiryDate(user.license_expiry_date || "")
+      setInsuranceNumber(user.insurance_document_number || "")
+      setInsuranceExpiryDate(user.insurance_expiry_date || "")
+      setRcNumber(user.rc_number || "")
+      setRcExpiryDate(user.rc_expiry_date || "")
+      
+      // Clear any previously selected files
+      setLicenseFile(null)
+      setLicenseFileName(null)
+      setInsuranceFile(null)
+      setInsuranceFileName(null)
+      setRcFile(null)
+      setRcFileName(null)
+    }
+    setShowEditModal(true)
+  }
+
+  const pickDocument = async (type: 'license' | 'insurance' | 'rc') => {
+    try {
+      const result = await DocumentPicker.getDocumentAsync({
+        type: ['image/*'],
+        copyToCacheDirectory: true,
+      })
+
+      if (!result.canceled && result.assets[0]) {
+        if (type === 'license') {
+          setLicenseFile(result.assets[0].uri)
+          setLicenseFileName(result.assets[0].name)
+        } else if (type === 'insurance') {
+          setInsuranceFile(result.assets[0].uri)
+          setInsuranceFileName(result.assets[0].name)
+        } else if (type === 'rc') {
+          setRcFile(result.assets[0].uri)
+          setRcFileName(result.assets[0].name)
+        }
+      }
+    } catch (error) {
+      console.error("Error picking document:", error)
+      showErrorToast("Error", "Failed to pick document")
+    }
+  }
+
+  const removeFile = (type: 'license' | 'insurance' | 'rc') => {
+    if (type === 'license') {
+      setLicenseFile(null)
+      setLicenseFileName(null)
+    } else if (type === 'insurance') {
+      setInsuranceFile(null)
+      setInsuranceFileName(null)
+    } else if (type === 'rc') {
+      setRcFile(null)
+      setRcFileName(null)
+    }
+  }
+
+  const handleDateChange = (type: 'license' | 'insurance' | 'rc', event: any, selectedDate?: Date) => {
+    if (type === 'license') {
+      setShowLicenseDatePicker(false)
+      if (selectedDate) {
+        setLicenseExpiryDate(selectedDate.toISOString().split('T')[0])
+      }
+    } else if (type === 'insurance') {
+      setShowInsuranceDatePicker(false)
+      if (selectedDate) {
+        setInsuranceExpiryDate(selectedDate.toISOString().split('T')[0])
+      }
+    } else if (type === 'rc') {
+      setShowRcDatePicker(false)
+      if (selectedDate) {
+        setRcExpiryDate(selectedDate.toISOString().split('T')[0])
+      }
+    }
+  }
+
+  const handleUpdateDocuments = async () => {
+    // Validate required fields
+    if (!licenseNumber || !licenseExpiryDate) {
+      showErrorToast("Error", "Please complete license document details")
+      return
+    }
+
+    if (!insuranceNumber || !insuranceExpiryDate) {
+      showErrorToast("Error", "Please complete insurance document details")
+      return
+    }
+
+    setIsUpdating(true)
+
+    try {
+      const formData = new FormData()
+
+      // Add license file if new file is selected
+      if (licenseFile) {
+        formData.append("licenseFile", {
+          uri: licenseFile,
+          type: "image/jpeg",
+          name: "license.jpg",
+        } as any)
+      }
+      formData.append("licenseNumber", licenseNumber)
+      formData.append("licenseExpiryDate", licenseExpiryDate)
+
+      // Add insurance file if new file is selected
+      if (insuranceFile) {
+        formData.append("insuranceFile", {
+          uri: insuranceFile,
+          type: "image/jpeg",
+          name: "insurance.jpg",
+        } as any)
+      }
+      formData.append("insuranceNumber", insuranceNumber)
+      formData.append("insuranceExpiryDate", insuranceExpiryDate)
+
+      // Add RC file if provided
+      if (rcFile && rcNumber) {
+        formData.append("rcFile", {
+          uri: rcFile,
+          type: "image/jpeg",
+          name: "rc.jpg",
+        } as any)
+        formData.append("rcNumber", rcNumber)
+        if (rcExpiryDate) {
+          formData.append("rcExpiryDate", rcExpiryDate)
+        }
+      }
+
+      await uploadDriverDocuments(formData)
+
+      showSuccessToast("Success", "Documents updated successfully")
+      
+      // Refresh user data and close modal
+      await fetchUser()
+      setShowEditModal(false)
+      
+      // Clear any selected files
+      setLicenseFile(null)
+      setLicenseFileName(null)
+      setInsuranceFile(null)
+      setInsuranceFileName(null)
+      setRcFile(null)
+      setRcFileName(null)
+      
+      // Refresh documents list after a short delay to ensure user data is updated
+      setTimeout(() => {
+        fetchDocuments()
+        setRefreshKey(prev => prev + 1) // Force re-render of document images
+      }, 500)
+    } catch (error) {
+      console.error("Error updating documents:", error)
+      showErrorToast("Error", "Failed to update documents")
+    } finally {
+      setIsUpdating(false)
+    }
+  }
 
   const getDocumentIcon = (type: DocumentType['type']) => {
     switch (type) {
@@ -265,7 +477,7 @@ const DocumentsScreen = () => {
           ) : (
             <View className="p-6">
               {/* Overall Verification Status */}
-              <View className={`mb-6 p-5 rounded-xl ${getStatusBackground(getOverallStatus())}`}>
+              <View className={`mb-4 p-5 rounded-xl ${getStatusBackground(getOverallStatus())}`}>
                 <View className="flex-row items-center">
                   {getOverallStatus() === 'verified' && (
                     <View className="bg-green-100 p-3 rounded-full mr-4">
@@ -293,18 +505,32 @@ const DocumentsScreen = () => {
                 </View>
               </View>
 
+              {/* Edit Documents Button */}
+              <View className="mb-6">
+                <TouchableOpacity 
+                  onPress={openEditModal}
+                  className="bg-primary py-4 px-6 rounded-xl flex-row items-center justify-center"
+                >
+                  <Edit size={20} color="white" />
+                  <Text className="text-white font-psemibold ml-3 text-lg">Edit Documents</Text>
+                </TouchableOpacity>
+              </View>
+
               {/* Documents List */}
               <View className="space-y-6">
-                {documents.map((document) => (
+                {documents.map((document, index) => (
                   <View 
-                    key={document.id} 
+                    key={`${document.id}-${index}-${refreshKey}`} 
                     className="bg-white border border-gray-100 rounded-xl overflow-hidden shadow-sm"
                   >
                     {/* Document Preview */}
                     <View className="bg-gray-50 p-4 items-center justify-center">
                       {document.filePath ? (
                         <Image 
-                          source={{ uri: document.filePath }} 
+                          source={{ 
+                            uri: `${document.filePath}?t=${Date.now()}`,
+                            cache: 'reload'
+                          }} 
                           className="w-full h-48 rounded-lg"
                           resizeMode="contain"
                         />
@@ -374,6 +600,104 @@ const DocumentsScreen = () => {
             </View>
           )}
         </ScrollView>
+
+        {/* Edit Documents Modal */}
+        <Modal
+          visible={showEditModal}
+          animationType="slide"
+          presentationStyle="pageSheet"
+          onRequestClose={() => setShowEditModal(false)}
+        >
+          <SafeAreaView className="flex-1 bg-white">
+            {/* Modal Header */}
+            <View className="flex-row items-center justify-between px-6 py-4 border-b border-gray-200">
+              <View className="flex-row items-center">
+                <TouchableOpacity 
+                  onPress={() => setShowEditModal(false)}
+                  className="mr-4"
+                >
+                  <X size={24} color={Colours.textPrimary} />
+                </TouchableOpacity>
+                <Text className="text-2xl font-psemibold text-textPrimary">
+                  Edit Documents
+                </Text>
+              </View>
+            </View>
+
+            {/* Modal Content */}
+            <ScrollView className="flex-1 px-6" showsVerticalScrollIndicator={false}>
+              <View className="mt-6">
+                <Text className="text-base font-pregular text-textSecondary mb-8">
+                  Update your document information. Only upload new files if you want to replace the existing ones.
+                </Text>
+
+                <DocumentCard
+                  title="Driver's License"
+                  description="Upload a clear photo of your valid driver's license"
+                  type="license"
+                  file={licenseFile}
+                  fileName={licenseFileName}
+                  number={licenseNumber}
+                  expiryDate={licenseExpiryDate}
+                  showDatePicker={showLicenseDatePicker}
+                  onUpload={() => pickDocument('license')}
+                  onRemove={() => removeFile('license')}
+                  onNumberChange={setLicenseNumber}
+                  onDatePickerShow={() => setShowLicenseDatePicker(true)}
+                  onDateChange={(event, date) => handleDateChange('license', event, date)}
+                  required
+                />
+
+                <DocumentCard
+                  title="Vehicle Insurance"
+                  description="Valid vehicle insurance document"
+                  type="insurance"
+                  file={insuranceFile}
+                  fileName={insuranceFileName}
+                  number={insuranceNumber}
+                  expiryDate={insuranceExpiryDate}
+                  showDatePicker={showInsuranceDatePicker}
+                  onUpload={() => pickDocument('insurance')}
+                  onRemove={() => removeFile('insurance')}
+                  onNumberChange={setInsuranceNumber}
+                  onDatePickerShow={() => setShowInsuranceDatePicker(true)}
+                  onDateChange={(event, date) => handleDateChange('insurance', event, date)}
+                  required
+                />
+
+                <DocumentCard
+                  title="Vehicle Registration (RC)"
+                  description="Vehicle registration certificate"
+                  type="rc"
+                  file={rcFile}
+                  fileName={rcFileName}
+                  number={rcNumber}
+                  expiryDate={rcExpiryDate}
+                  showDatePicker={showRcDatePicker}
+                  onUpload={() => pickDocument('rc')}
+                  onRemove={() => removeFile('rc')}
+                  onNumberChange={setRcNumber}
+                  onDatePickerShow={() => setShowRcDatePicker(true)}
+                  onDateChange={(event, date) => handleDateChange('rc', event, date)}
+                />
+
+                <ImportantNote />
+
+                <View className="mt-8 mb-8">
+                  <CustomButton
+                    text="Update Documents"
+                    onPressFunction={handleUpdateDocuments}
+                    isLoading={isUpdating}
+                    icon={null}
+                    type="primary"
+                    isDisabled={false}
+                    tailwindClasses="w-full"
+                  />
+                </View>
+              </View>
+            </ScrollView>
+          </SafeAreaView>
+        </Modal>
       </SafeAreaView>
     </SafeAreaProvider>
   )

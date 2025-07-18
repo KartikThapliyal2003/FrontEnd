@@ -55,13 +55,13 @@ const DocumentUploadSection = ({
         <View className="relative p-4 bg-gray-50 rounded-xl">
           <View className="flex-row items-center gap-3">
             <View className="flex-shrink-0">
-              <View className="relative w-12 h-12 rounded-lg overflow-hidden">
-                <Image
-                  source={{ uri: file }}
-                  className="w-12 h-12 rounded-lg"
-                  resizeMode="cover"
-                />
-              </View>
+                <View className="relative w-12 h-12 rounded-lg overflow-hidden">
+                  <Image
+                    source={{ uri: file }}
+                    className="w-12 h-12 rounded-lg"
+                    resizeMode="cover"
+                  />
+                </View>
             </View>
             <View className="flex-1 min-w-0">
               <Text className="text-sm font-pmedium text-gray-900 truncate">

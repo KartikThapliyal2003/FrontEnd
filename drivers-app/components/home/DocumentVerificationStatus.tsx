@@ -7,9 +7,11 @@ import {
 import { AlertCircle, CheckCircle, Clock, XCircle } from "lucide-react-native"
 import { useUserContext } from "@/context/userContextProvider"
 import { Colours } from "@/constants/colours"
+import { useRouter } from "expo-router"
 
 const DocumentVerificationStatus = () => {
   const { user, areDocumentsVerified } = useUserContext()
+  const router = useRouter()
 
   if (!user) return null
 
@@ -82,8 +84,7 @@ const DocumentVerificationStatus = () => {
             <TouchableOpacity 
               className="mt-2"
               onPress={() => {
-                // Navigate to documents page to re-upload
-                // This would need to be implemented with navigation
+                router.push("/(settings)/documents")
               }}
             >
               <Text className="text-sm font-pmedium text-primary">

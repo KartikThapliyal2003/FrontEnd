@@ -7,11 +7,14 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
+  DialogFooter,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { 
   Car, 
   Phone, 
@@ -86,6 +89,9 @@ export function DriverProfileModal({
   onDriverUpdate 
 }: DriverProfileModalProps) {
   const [loading, setLoading] = useState(false);
+  const [rejectionReason, setRejectionReason] = useState("");
+  const [showRejectionDialog, setShowRejectionDialog] = useState(false);
+  const [rejectionType, setRejectionType] = useState<'documents' | 'driver'>('documents');
   const supabase = createClient();
 
   const getVerificationBadge = (status: string) => {
@@ -114,6 +120,12 @@ export function DriverProfileModal({
   const handleVerificationChange = async (newStatus: 'pending' | 'verified' | 'rejected') => {
     if (!driver) return;
 
+    if (newStatus === 'rejected') {
+      setRejectionType('driver');
+      setShowRejectionDialog(true);
+      return;
+    }
+
     setLoading(true);
     try {
       const { error } = await supabase
@@ -140,11 +152,20 @@ export function DriverProfileModal({
   const handleDocumentsVerificationChange = async (newStatus: 'pending' | 'verified' | 'rejected') => {
     if (!driver) return;
 
+    if (newStatus === 'rejected') {
+      setRejectionType('documents');
+      setShowRejectionDialog(true);
+      return;
+    }
+
     setLoading(true);
     try {
       const { error } = await supabase
         .from('drivers')
-        .update({ documents_verification_status: newStatus })
+        .update({ 
+          documents_verification_status: newStatus,
+          documents_rejection_reason: null
+        })
         .eq('driver_id', driver.driver_id);
 
       if (error) {
@@ -187,6 +208,51 @@ export function DriverProfileModal({
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleRejectionConfirm = async () => {
+    if (!driver || !rejectionReason.trim()) {
+      toast.error('Please provide a rejection reason');
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const updateData = rejectionType === 'documents' 
+        ? { 
+            documents_verification_status: 'rejected',
+            documents_rejection_reason: rejectionReason.trim()
+          }
+        : { 
+            verification_status: 'rejected'
+          };
+
+      const { error } = await supabase
+        .from('drivers')
+        .update(updateData)
+        .eq('driver_id', driver.driver_id);
+
+      if (error) {
+        toast.error(`Failed to reject ${rejectionType}`);
+        console.error(`Error rejecting ${rejectionType}:`, error);
+      } else {
+        toast.success(`${rejectionType === 'documents' ? 'Documents' : 'Driver'} rejected successfully`);
+        onDriverUpdate();
+        setShowRejectionDialog(false);
+        setRejectionReason("");
+        onOpenChange(false);
+      }
+    } catch (error) {
+      toast.error(`Failed to reject ${rejectionType}`);
+      console.error(`Error rejecting ${rejectionType}:`, error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleRejectionCancel = () => {
+    setShowRejectionDialog(false);
+    setRejectionReason("");
   };
 
   if (!driver) return null;
@@ -443,6 +509,12 @@ export function DriverProfileModal({
                           ? 'Documents have been verified'
                           : 'Documents have been rejected'}
                       </p>
+                      {driver.documents_verification_status === 'rejected' && driver.documents_rejection_reason && (
+                        <div className="mt-2 p-3 bg-red-50 border border-red-200 rounded-md">
+                          <p className="text-sm font-medium text-red-800">Rejection Reason:</p>
+                          <p className="text-sm text-red-700">{driver.documents_rejection_reason}</p>
+                        </div>
+                      )}
                     </div>
                   </div>
                   <div className="flex space-x-2">
@@ -546,6 +618,45 @@ export function DriverProfileModal({
           </Card>
         </div>
       </DialogContent>
+
+      {/* Rejection Reason Dialog */}
+      <Dialog open={showRejectionDialog} onOpenChange={setShowRejectionDialog}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Rejection Reason</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <Label htmlFor="rejection-reason">
+                Please provide a reason for rejecting {rejectionType === 'documents' ? 'the documents' : 'the driver'}:
+              </Label>
+              <Input
+                id="rejection-reason"
+                value={rejectionReason}
+                onChange={(e) => setRejectionReason(e.target.value)}
+                placeholder="Enter rejection reason..."
+                className="mt-2"
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={handleRejectionCancel}
+              disabled={loading}
+            >
+              Cancel
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={handleRejectionConfirm}
+              disabled={loading || !rejectionReason.trim()}
+            >
+              {loading ? 'Rejecting...' : 'Reject'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </Dialog>
   );
 } 

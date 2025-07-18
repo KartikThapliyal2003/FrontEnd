@@ -21,6 +21,24 @@ const TopHeader = ({
   onProfilePress,
   isLoading = false,
 }: TopHeaderProps) => {
+  
+  // Format name according to requirements
+  const formatName = (fullName: string | null): string => {
+    if (!fullName) return ""
+    
+    // Get first name only (split by space and take first part)
+    const firstName = fullName.split(' ')[0]
+    
+    // If first name is 8 letters or less, show as is
+    if (firstName.length <= 8) {
+      return firstName
+    }
+    
+    // If more than 8 letters, show first 5 letters + "..."
+    return firstName.substring(0, 5) + "..."
+  }
+
+  const displayName = formatName(name)
   return (
     <View className="h-64 flex flex-col justify-center rounded-b-[28px] bg-white">
       <View className="flex-row justify-between px-8 items-center w-full">
@@ -33,7 +51,7 @@ const TopHeader = ({
               <AntDesign name="star" size={16} color={Colours.accent} />
             </View>
           )}
-          <Text className="text-textPrimary font-pbold text-4xl">{name}</Text>
+          <Text className="text-textPrimary font-pbold text-4xl">{displayName}</Text>
           <Text className="text-textPrimary/70 font-pmedium text-sm uppercase">
             TODAY'S EARNINGS
           </Text>
