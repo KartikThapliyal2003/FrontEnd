@@ -39,20 +39,19 @@ export function OtpVerificationForm({
     }
 
     try {
-      const { error } = await supabase.auth.verifyOtp({
+      const { data, error } = await supabase.auth.verifyOtp({
         phone: `+91${phone}`,
         token: otp,
         type: "sms",
       });
       if (error) throw error;
-
       // Check if user is admin
       const { data: adminCheck, error: adminError } = await supabase
         .from('users')
         .select('is_admin')
         .eq('phone', `+91${phone}`)
         .single();
-
+      console.log(adminCheck);
       if (adminError || !adminCheck?.is_admin) {
         setError("Access denied. Admin privileges required.");
         await supabase.auth.signOut();

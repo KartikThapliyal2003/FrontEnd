@@ -47,13 +47,23 @@ export async function updateSession(request: NextRequest) {
   const { data } = await supabase.auth.getClaims();
   const user = data?.claims;
 
+  // If user is logged in and trying to access login/auth pages, redirect to dashboard
+  if (user && (
+    request.nextUrl.pathname.startsWith("/auth/login") ||
+    request.nextUrl.pathname.startsWith("/auth/verify") ||
+    request.nextUrl.pathname === "/"
+  )) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/dashboard";
+    return NextResponse.redirect(url);
+  }
+
+  // If user is not logged in and trying to access protected routes, redirect to login
   if (
-    request.nextUrl.pathname !== "/" &&
     !user &&
-    !request.nextUrl.pathname.startsWith("/login") &&
-    !request.nextUrl.pathname.startsWith("/auth")
+    !request.nextUrl.pathname.startsWith("/auth") &&
+    request.nextUrl.pathname !== "/"
   ) {
-    // no user, potentially respond by redirecting the user to the login page
     const url = request.nextUrl.clone();
     url.pathname = "/auth/login";
     return NextResponse.redirect(url);
@@ -65,8 +75,7 @@ export async function updateSession(request: NextRequest) {
     request.nextUrl.pathname.startsWith("/users") ||
     request.nextUrl.pathname.startsWith("/drivers") ||
     request.nextUrl.pathname.startsWith("/trips") ||
-    request.nextUrl.pathname.startsWith("/pricing") ||
-    request.nextUrl.pathname.startsWith("/settings")
+    request.nextUrl.pathname.startsWith("/configure")
   )) {
     try {
       const { data: adminCheck, error: adminError } = await supabase
