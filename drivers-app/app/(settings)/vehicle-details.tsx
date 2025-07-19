@@ -21,8 +21,8 @@ const VehicleDetailsScreen = () => {
       const response = await getDriverVehicles()
       console.log("Vehicle API response:", response)
       
-      // Handle the response format - it might be wrapped in a vehicles object
-      const vehiclesData = response.vehicles || response || []
+      // The response is directly an array of vehicles
+      const vehiclesData = response || []
       console.log("Processed vehicles data:", vehiclesData)
       
       setVehicles(vehiclesData)
@@ -51,7 +51,7 @@ const VehicleDetailsScreen = () => {
     console.log("Vehicles length:", vehicles.length)
   }, [vehicles])
 
-  const getVehicleTypeDisplay = (type: VehicleType['vehicleType']) => {
+  const getVehicleTypeDisplay = (type: VehicleType['vehicle_type']) => {
     const typeMap = {
       cab_economy: "Economy Cab",
       cab_premium: "Premium Cab", 
@@ -94,7 +94,7 @@ const VehicleDetailsScreen = () => {
     })
   }
 
-  const getVehicleImage = (vehicleType: VehicleType['vehicleType']) => {
+  const getVehicleImage = (vehicleType: VehicleType['vehicle_type']) => {
     const imageMap = {
       bike_lite: require('@/assets/images/vehicles/bike-lite.png'),
       bike: require('@/assets/images/vehicles/bike.png'),
@@ -158,11 +158,11 @@ const VehicleDetailsScreen = () => {
             ) : (
               <View className="flex-1">
                 {vehicles.map((vehicle, index) => (
-                  <View key={vehicle.id} className="flex-1">
+                  <View key={vehicle.vehicle_id || index} className="flex-1">
                     {/* Vehicle Image/Icon Section */}
                     <View className="items-center justify-center py-8 bg-white">
                       <Image 
-                        source={getVehicleImage(vehicle.vehicleType)}
+                        source={getVehicleImage(vehicle.vehicle_type)}
                         style={{ width: 120, height: 120 }}
                         resizeMode="contain"
                       />
@@ -171,7 +171,7 @@ const VehicleDetailsScreen = () => {
                       </Text>
                       <View className="flex-row items-center mt-1">
                         <Text className="text-gray-500 font-pmedium">
-                          {getVehicleTypeDisplay(vehicle.vehicleType)}
+                          {getVehicleTypeDisplay(vehicle.vehicle_type)}
                         </Text>
                         <Text className="text-gray-400 mx-2">•</Text>
                         <Text className="text-gray-500 font-pmedium">
@@ -191,7 +191,7 @@ const VehicleDetailsScreen = () => {
                     <View className="bg-gray-50 py-6 px-6 items-center border-t border-b border-gray-100">
                       <Text className="text-gray-500 font-pmedium text-sm mb-1">REGISTRATION NUMBER</Text>
                       <Text className="text-2xl font-pbold tracking-widest text-gray-900">
-                        {vehicle.registrationNumber}
+                        {vehicle.license_plate}
                       </Text>
                     </View>
                     
@@ -212,7 +212,7 @@ const VehicleDetailsScreen = () => {
                         
                         <View className="flex-row justify-between items-center py-3 border-b border-gray-100">
                           <Text className="text-gray-600 font-pmedium">Vehicle Type</Text>
-                          <Text className="text-gray-900 font-psemibold">{getVehicleTypeDisplay(vehicle.vehicleType)}</Text>
+                          <Text className="text-gray-900 font-psemibold">{getVehicleTypeDisplay(vehicle.vehicle_type)}</Text>
                         </View>
                         
                         <View className="flex-row justify-between items-center py-3 border-b border-gray-100">
@@ -222,7 +222,7 @@ const VehicleDetailsScreen = () => {
                         
                         <View className="flex-row justify-between items-center py-3 border-b border-gray-100">
                           <Text className="text-gray-600 font-pmedium">Added On</Text>
-                          <Text className="text-gray-900 font-psemibold">{formatDate(vehicle.createdAt)}</Text>
+                          <Text className="text-gray-900 font-psemibold">{formatDate(vehicle.created_at)}</Text>
                         </View>
                       </View>
                     </View>

@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from "react"
 import { View, Text, TouchableOpacity, TextInput, KeyboardAvoidingView, Platform } from "react-native"
 import { Colours } from "@/constants/colours"
 import { ArrowLeft, CheckCircle } from "lucide-react-native"
-import { generateEarlyEndOTP } from "@/lib/api"
+import { generateEarlyEndOTP } from "@/lib/rides"
 import { showSuccessToast, showErrorToast } from "@/utils/toast"
 
 type EarlyEndOTPProps = {
@@ -29,7 +29,7 @@ const EarlyEndOTP = ({ rideId, onConfirm, onBack, isLoading = false }: EarlyEndO
     setIsGeneratingOTP(true)
     try {
       const response = await generateEarlyEndOTP(rideId)
-      console.log("Early end OTP generated:", response.otp)
+      console.log("Early end OTP generated:", response.earlyEndOtp)
       setOtpGenerated(true)
       showSuccessToast("OTP Sent", "Early end OTP has been generated")
     } catch (error) {

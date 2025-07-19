@@ -38,14 +38,14 @@ export interface SettingItemType {
 }
 
 export interface VehicleType {
-  id: string
-  driverId: string
-  vehicleType: "cab_economy" | "cab_premium" | "cab_xl" | "bike" | "bike_lite" | "auto"
-  registrationNumber: string
+  vehicle_id: string
+  driver_id: string | null
+  vehicle_type: "cab_economy" | "cab_premium" | "cab_xl" | "bike" | "bike_lite" | "auto"
+  license_plate: string
   model: string
   make: string
   year: number
   status?: "active" | "inactive" | "pending"
-  createdAt: string
-  updatedAt?: string
+  created_at: string
+  updated_at?: string
 }

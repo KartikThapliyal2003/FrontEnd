@@ -9,9 +9,9 @@ import {
 } from "@/lib/auth"
 import { UserContextType, DriverType } from "@/types/context-types"
 import { CurrentRide, ApiRide } from "@/types/ride-types"
-import { getDriverCurrentRide } from "@/lib/api"
+import { getCurrentRide } from "@/lib/rides"
 import { showErrorToast } from "@/utils/toast"
-import { AxiosError } from "axios"
+
 import React, { createContext, useContext, useEffect, useState, useRef } from "react"
 import * as Location from "expo-location"
 
@@ -41,38 +41,35 @@ export const UserProvider = ({ children }: UserProviderPropType) => {
   // Fetch user data from the backend
   const fetchUser = async () => {
     try {
+      console.log("fetchUser: Start fetching user");
       setIsLoading(true)
       const authStatus = await isAuthenticated()
+      console.log("fetchUser: isAuthenticated returned", authStatus);
       setIsUserAuthenticated(authStatus)
 
       if (!authStatus) {
+        console.log("fetchUser: User is not authenticated, setting user to null");
         setUser(null)
         return
       }
 
       const profile = await getUserProfile()
-
+      console.log("fetchUser: getUserProfile returned", profile);
       if (profile) {
         console.log("User profile fetched:", profile)
         setUser(profile)
       } else {
+        console.log("fetchUser: No profile found, setting user to null");
         setUser(null)
       }
     } catch (error) {
-      if (error instanceof AxiosError) {
-        console.error("Error fetching user:", error.response?.data)
-        if (error.response?.status !== 401) {
-          // Don't show error for auth issues
-          showErrorToast("Profile Error", "Failed to load your profile")
-        }
-      } else {
-        console.error("Error fetching user:", error)
-        showErrorToast("Connection Error", "Please check your connection")
-      }
+      console.error("Error fetching user:", error)
+      showErrorToast("Profile Error", "Failed to load your profile")
       setUser(null)
       setIsUserAuthenticated(false)
     } finally {
       setIsLoading(false)
+      console.log("fetchUser: Finished fetching user, isLoading set to false");
     }
   }
 
@@ -189,7 +186,7 @@ export const UserProvider = ({ children }: UserProviderPropType) => {
   // Fetch current ride for the driver
   const fetchCurrentRide = async () => {
     try {
-      const ride = await getDriverCurrentRide()
+      const ride = await getCurrentRide()
       setCurrentRide(ride)
       console.log("Current ride fetched:", ride)
     } catch (error) {

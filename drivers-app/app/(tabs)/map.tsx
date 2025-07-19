@@ -26,7 +26,7 @@ const Map = () => {
 
   // Helper function to convert CurrentRide to NearbyRide
   const convertCurrentRideToNearbyRide = (currentRide: CurrentRide): NearbyRide => {
-    // Parse pickup_location from PostgreSQL point format (x,y) where x is longitude and y is latitude
+    // Parse pickup_location from PostgreSQL point format (longitude,latitude)
     const pickupMatch = currentRide.pickup_location.match(/\(([-\d.]+),([-\d.]+)\)/)
     const dropoffMatch = currentRide.dropoff_location.match(/\(([-\d.]+),([-\d.]+)\)/)
     
@@ -34,11 +34,11 @@ const Map = () => {
       throw new Error('Invalid location format')
     }
     
-    // PostgreSQL format: (latitude,longitude) - first is latitude, second is longitude
-    const pickupLat = parseFloat(pickupMatch[1])
-    const pickupLng = parseFloat(pickupMatch[2])
-    const dropoffLat = parseFloat(dropoffMatch[1])
-    const dropoffLng = parseFloat(dropoffMatch[2])
+    // PostgreSQL format: (longitude,latitude) - first is longitude, second is latitude
+    const pickupLng = parseFloat(pickupMatch[1])
+    const pickupLat = parseFloat(pickupMatch[2])
+    const dropoffLng = parseFloat(dropoffMatch[1])
+    const dropoffLat = parseFloat(dropoffMatch[2])
     
     console.log("Current ride pickup location:", currentRide.pickup_location)
     console.log("Current ride dropoff location:", currentRide.dropoff_location)
@@ -120,7 +120,7 @@ const Map = () => {
         // Filter rides within 5km radius
         const nearby = rides.filter((ride) => {
           console.log("Checking ride:", ride)
-          // Parse pickup_location from PostgreSQL point format (x,y) where x is longitude and y is latitude
+          // Parse pickup_location from PostgreSQL point format (longitude,latitude)
           const pickupLocationStr = ride.pickup_location as string
           console.log("Pickup Location:", pickupLocationStr)
           const match = pickupLocationStr.match(/\(([-\d.]+),([-\d.]+)\)/)
@@ -128,8 +128,8 @@ const Map = () => {
           
           if (!match) return false
           
-          const pickupLatitude = parseFloat(match[1])
-          const pickupLongitude = parseFloat(match[2])
+          const pickupLongitude = parseFloat(match[1])
+          const pickupLatitude = parseFloat(match[2])
           
           // Calculate distance using haversine formula
           const pickupCoords = { latitude: pickupLatitude, longitude: pickupLongitude }
@@ -148,19 +148,19 @@ const Map = () => {
 
         // Transform to NearbyRide format
         const nearbyRidesFormatted = nearby.map((ride) => {
-          // Parse pickup_location from PostgreSQL point format
+          // Parse pickup_location from PostgreSQL point format (longitude,latitude)
           const pickupLocationStr = ride.pickup_location as string
           const pickupMatch = pickupLocationStr.match(/\(([-\d.]+),([-\d.]+)\)/)
           
-          const pickupLatitude = pickupMatch ? parseFloat(pickupMatch[1]) : 0
-          const pickupLongitude = pickupMatch ? parseFloat(pickupMatch[2]) : 0
+          const pickupLongitude = pickupMatch ? parseFloat(pickupMatch[1]) : 0
+          const pickupLatitude = pickupMatch ? parseFloat(pickupMatch[2]) : 0
           
-          // Parse dropoff_location from PostgreSQL point format
+          // Parse dropoff_location from PostgreSQL point format (longitude,latitude)
           const dropoffLocationStr = ride.dropoff_location as string
           const dropoffMatch = dropoffLocationStr.match(/\(([-\d.]+),([-\d.]+)\)/)
           
-          const dropoffLatitude = dropoffMatch ? parseFloat(dropoffMatch[1]) : 0
-          const dropoffLongitude = dropoffMatch ? parseFloat(dropoffMatch[2]) : 0
+          const dropoffLongitude = dropoffMatch ? parseFloat(dropoffMatch[1]) : 0
+          const dropoffLatitude = dropoffMatch ? parseFloat(dropoffMatch[2]) : 0
           
           console.log("Ride ID:", ride.ride_id)
           console.log("Dropoff location string:", dropoffLocationStr)
@@ -193,7 +193,7 @@ const Map = () => {
             fare: ride.total_fare || 0,
             timestamp: new Date(ride.request_time),
             rider: {
-              name: ride.users?.name || '',
+              name: (ride.users as any)?.name || '',
               rating: 4.5, // Default rating if not available
               totalRides: 10, // Default rides count if not available
             },

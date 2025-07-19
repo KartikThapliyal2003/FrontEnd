@@ -15,7 +15,7 @@ import ProfileAvatar from "@/components/profile/ProfileAvatar";
 import ProfileInputField from "@/components/profile/ProfileInputField";
 import ProfileSection from "@/components/profile/ProfileSection";
 import CustomButton from "@/components/custom-button";
-import { AxiosError } from "axios";
+
 
 const EditProfileScreen = () => {
   const router = useRouter();
@@ -97,37 +97,12 @@ const EditProfileScreen = () => {
 
   const uploadProfileImage = async (uri: string) => {
     try {
-      // Create form data
-      const formData = new FormData();
-      const filename = uri.split("/").pop() || "photo.jpg";
-      const match = /\.(\w+)$/.exec(filename);
-      const type = match ? `image/${match[1]}` : "image/jpeg";
-
-      // Create a non-iterable object for FormData
-      const fileInfo = {
-        uri: Platform.OS === "android" ? uri : uri.replace("file://", ""),
-        name: filename,
-        type: type
-      };
-      
-      // Use Object.defineProperty to make the object non-iterable
-      Object.defineProperty(fileInfo, Symbol.iterator, {
-        enumerable: false,
-        value: undefined
-      });
-
-      // The backend expects the file directly, not under 'profilePicture' field
-      formData.append("file", fileInfo as any);
-
-      // Upload image
-      await uploadProfilePicture(formData);
+      // Upload image using the new Supabase implementation
+      await uploadProfilePicture(uri);
       
       showSuccessToast("Success", "Profile picture updated");
     } catch (error) {
-      console.error("Error uploading profile picture:");
-      if (error instanceof AxiosError) {
-        console.error(error.response?.data);
-      }
+      console.error("Error uploading profile picture:", error);
       showErrorToast("Upload Error", "Failed to upload profile picture");
       throw error; // Re-throw to handle in the parent function
     }

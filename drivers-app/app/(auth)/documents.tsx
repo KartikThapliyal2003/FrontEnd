@@ -113,40 +113,17 @@ const DocumentsScreen = () => {
     setIsLoading(true)
 
     try {
-      const formData = new FormData()
-
-      // Add license file
-      formData.append("licenseFile", {
-        uri: licenseFile,
-        type: "image/jpeg",
-        name: "license.jpg",
-      } as any)
-      formData.append("licenseNumber", licenseNumber)
-      formData.append("licenseExpiryDate", licenseExpiryDate)
-
-      // Add insurance file
-      formData.append("insuranceFile", {
-        uri: insuranceFile,
-        type: "image/jpeg",
-        name: "insurance.jpg",
-      } as any)
-      formData.append("insuranceNumber", insuranceNumber)
-      formData.append("insuranceExpiryDate", insuranceExpiryDate)
-
-      // Add RC file if provided
-      if (rcFile && rcNumber) {
-        formData.append("rcFile", {
-          uri: rcFile,
-          type: "image/jpeg",
-          name: "rc.jpg",
-        } as any)
-        formData.append("rcNumber", rcNumber)
-        if (rcExpiryDate) {
-          formData.append("rcExpiryDate", rcExpiryDate)
-        }
-      }
-
-      await uploadDriverDocuments(formData)
+      await uploadDriverDocuments({
+        licenseNumber,
+        licenseExpiryDate,
+        licenseImage: licenseFile || undefined,
+        insuranceNumber,
+        insuranceExpiryDate,
+        insuranceImage: insuranceFile || undefined,
+        rcNumber,
+        rcExpiryDate,
+        rcImage: rcFile || undefined,
+      })
 
       showSuccessToast("Success", "Documents uploaded successfully")
       

@@ -8,7 +8,7 @@ import * as Location from "expo-location"
 import StartRideOTP from "./StartRideOTP"
 import EarlyEndOTP from "./EarlyEndOTP"
 import EarlyEndModal from "./EarlyEndModal"
-import { startRide, completeRide } from "@/lib/api"
+import { startRide, completeRide, endRideEarly } from "@/lib/rides"
 import { showSuccessToast, showErrorToast } from "@/utils/toast"
 import haversine from "haversine-distance"
 
@@ -120,7 +120,7 @@ const AcceptedRideView = ({
   const handleEarlyEndComplete = async (otp: string) => {
     setIsCompletingRide(true)
     try {
-      await completeRide(ride.id, otp)
+      await endRideEarly(ride.id, otp)
       showSuccessToast("Ride Completed!", "The trip has been successfully completed")
       onRideCompleted?.(ride.id)
     } catch (error) {

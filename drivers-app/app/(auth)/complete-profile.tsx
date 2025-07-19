@@ -88,54 +88,65 @@ const CompleteProfileScreen = () => {
   }
 
   const handleSubmit = async () => {
+    console.log("handleSubmit called with formData:", formData, "profilePicture:", profilePicture);
+
     if (!formData.name.trim()) {
+      console.log("Validation failed: Name is required");
       showErrorToast("Error", "Name is required")
       return
     }
 
     if (!formData.address.trim()) {
+      console.log("Validation failed: Address is required");
       showErrorToast("Error", "Address is required")
       return
     }
 
     if (!formData.licenseNumber.trim()) {
+      console.log("Validation failed: License number is required");
       showErrorToast("Error", "License number is required")
       return
     }
 
     setIsLoading(true)
+    console.log("Submitting profile update...");
 
     try {
       // First update profile
+      console.log("Calling updateUserProfile with:", {
+        name: formData.name,
+        email: formData.email,
+        address: formData.address,
+        license_number: formData.licenseNumber,
+      });
       await updateUserProfile({
         name: formData.name,
         email: formData.email,
         address: formData.address,
-        licenseNumber: formData.licenseNumber,
+        license_number: formData.licenseNumber,
       })
 
       // Then upload profile picture if selected
       if (profilePicture) {
-        const formData = new FormData()
-        formData.append("file", {
-          uri: profilePicture,
-          type: "image/jpeg",
-          name: "profile.jpg",
-        } as any)
-
-        await uploadProfilePicture(formData)
+        console.log("Uploading profile picture:", profilePicture);
+        await uploadProfilePicture(profilePicture)
+      } else {
+        console.log("No profile picture selected, skipping upload.");
       }
 
       // Refresh user data
+      console.log("Fetching updated user profile...");
       await fetchUser()
 
       showSuccessToast("Success", "Profile completed successfully")
+      console.log("Profile completed, navigating to /vehicle-details");
       router.push("/(auth)/vehicle-details")
     } catch (error) {
       console.error("Error completing profile:", error)
       showErrorToast("Error", "Failed to complete profile")
     } finally {
       setIsLoading(false)
+      console.log("handleSubmit finished, isLoading set to false");
     }
   }
 
