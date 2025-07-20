@@ -49,12 +49,12 @@ const OtpInput: React.FC<OtpInputProps> = ({ onOtpComplete }) => {
           <View
             key={index}
             className={`
-              w-[45px] h-[45px] border-2 rounded-lg items-center justify-center
+              w-12 h-12 border-2 rounded-lg items-center justify-center
               ${isFocused ? 'border-primary bg-gray-50' : symbol ? 'border-gray-400' : 'border-gray-300'}
             `}
             onLayout={getCellOnLayoutHandler(index)}
           >
-            <Text className="text-xl font-pmedium text-gray-800 text-center">
+            <Text className="text-base font-pbold text-gray-800 text-center">
               {symbol || (isFocused ? <Cursor /> : null)}
             </Text>
           </View>
@@ -64,7 +64,6 @@ const OtpInput: React.FC<OtpInputProps> = ({ onOtpComplete }) => {
   )
 }
 
-// We still need a small StyleSheet for the rootStyle prop
 const styles = StyleSheet.create({
   codeFieldRoot: {
     width: '85%',

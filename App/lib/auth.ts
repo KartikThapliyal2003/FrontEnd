@@ -1,7 +1,5 @@
-import { AUTH } from "@/constants/endpoints"
+import { supabase } from "./supabase"
 import * as SecureStore from "expo-secure-store"
-import api from "./api"
-import { AxiosError } from "axios"
 
 export type AuthResponse = {
   access_token: string
@@ -21,8 +19,15 @@ export type UserProfile = {
 // Function to send OTP
 export const sendOTP = async (phone: string) => {
   try {
-    const response = await api.post(AUTH.SEND_OTP, { phone })
-    return response.data
+    const { data, error } = await supabase.auth.signInWithOtp({
+      phone,
+    })
+
+    if (error) {
+      throw error
+    }
+
+    return { message: "OTP sent successfully" }
   } catch (error) {
     throw error
   }
@@ -31,18 +36,62 @@ export const sendOTP = async (phone: string) => {
 // Function to verify OTP
 export const verifyOTP = async (phone: string, otp: string) => {
   try {
-    const response = await api.post<AuthResponse>(AUTH.VERIFY_OTP, {
+    const { data, error } = await supabase.auth.verifyOtp({
       phone,
-      otp,
-      isDriver: false,
+      token: otp,
+      type: 'sms'
     })
 
-    const { access_token } = response.data
-    if (access_token) {
-      await SecureStore.setItemAsync("access_token", access_token)
+    if (error) {
+      throw error
     }
 
-    return response.data
+    const { user, session } = data
+    
+    if (!user || !session) {
+      throw new Error("Invalid OTP")
+    }
+
+    // Store the access token
+    if (session.access_token) {
+      await SecureStore.setItemAsync("access_token", session.access_token)
+    }
+
+    // Check if user record exists in users table
+    let { data: userRecord, error: userError } = await supabase
+      .from('users')
+      .select('*')
+      .eq('phone', "+" + phone)
+      .single()
+
+    let isNewUser = false
+
+    // Create user record if it doesn't exist
+    if (userError && userError.code === 'PGRST116') {
+      isNewUser = true
+      const { data: newUser, error: insertError } = await supabase
+        .from('users')
+        .insert({
+          phone: "+" + phone,
+          status: 'active',
+          auth_id: user.id  // Add the Supabase auth user ID
+        })
+        .select()
+        .single()
+
+      if (insertError) {
+        throw new Error(`Failed to create user: ${insertError.message}`)
+      }
+
+      userRecord = newUser
+    } else if (userError) {
+      throw new Error(`Error fetching user: ${userError.message}`)
+    }
+
+    return { 
+      access_token: session.access_token,
+      isNewUser 
+    }
   } catch (error) {
     throw error
   }
@@ -51,8 +100,31 @@ export const verifyOTP = async (phone: string, otp: string) => {
 // Function to get user profile
 export const getUserProfile = async () => {
   try {
-    const response = await api.get<UserProfile>(AUTH.PROFILE)
-    return response.data
+    const { data: { user } } = await supabase.auth.getUser()
+    
+    if (!user) {
+      throw new Error("User not authenticated")
+    }
+
+    const { data: userData, error } = await supabase
+      .from('users')
+      .select('*')
+      .eq('phone', "+" + user.phone)
+      .single()
+
+    if (error) {
+      throw new Error(`Failed to get user: ${error.message}`)
+    }
+
+    return {
+      userId: userData.user_id,
+      name: userData.name || '',
+      phone: userData.phone,
+      email: userData.email || '',
+      profilePicture: userData.profile_picture || '',
+      status: userData.status,
+      createdAt: userData.created_at,
+    }
   } catch (error) {
     throw error
   }
@@ -65,30 +137,133 @@ export const updateUserProfile = async (data: {
   address?: string
 }) => {
   try {
-    const response = await api.post<UserProfile>(AUTH.PROFILE, data)
-    return response.data
+    const { data: { user } } = await supabase.auth.getUser()
+    
+    if (!user) {
+      throw new Error("User not authenticated")
+    }
+
+    const { data: userData, error: userError } = await supabase
+      .from('users')
+      .select('user_id')
+      .eq('phone', "+" + user.phone)
+      .single()
+
+    if (userError) {
+      throw new Error(`Failed to get user: ${userError.message}`)
+    }
+
+    const updateData: any = {}
+    if (data.name) updateData.name = data.name
+    if (data.email) updateData.email = data.email
+
+    const { data: updatedUser, error: updateError } = await supabase
+      .from('users')
+      .update(updateData)
+      .eq('user_id', userData.user_id)
+      .select()
+      .single()
+
+    if (updateError) {
+      throw new Error(`Failed to update user: ${updateError.message}`)
+    }
+
+    return {
+      userId: updatedUser.user_id,
+      name: updatedUser.name || '',
+      phone: updatedUser.phone,
+      email: updatedUser.email || '',
+      profilePicture: updatedUser.profile_picture || '',
+      status: updatedUser.status,
+      createdAt: updatedUser.created_at,
+    }
   } catch (error) {
     throw error
   }
 }
 
 // Function to upload profile picture
-export const uploadProfilePicture = async (file: FormData) => {
+export const uploadProfilePicture = async (imageUri: string) => {
   try {
-    console.log("Uploading profile picture with FormData:", file);
+    const { data: { user } } = await supabase.auth.getUser()
     
-    const response = await api.post(AUTH.PROFILE_PICTURE, file, {
-      headers: {
-        "Content-Type": "multipart/form-data",
-        "Accept": "application/json",
-      },
-    });
-    
-    console.log("Profile picture upload response:", response.data);
-    return response.data;
+    if (!user) {
+      throw new Error("User not authenticated")
+    }
+
+    // Get user's auth_id from the database
+    const { data: userData, error: userError } = await supabase
+      .from('users')
+      .select('auth_id')
+      .eq('phone', "+" + user.phone)
+      .single()
+
+    if (userError) {
+      throw new Error(`Failed to get user auth_id: ${userError.message}`)
+    }
+
+    const authId = userData.auth_id
+    const folderName = `${authId}/`
+    const fileName = `profile-${Date.now()}.jpg`
+    const fullPath = `${folderName}${fileName}`
+
+    // First, delete existing profile pictures for this user
+    const { data: existingFiles, error: listError } = await supabase.storage
+      .from('profile_pictures')
+      .list(folderName)
+
+    if (!listError && existingFiles && existingFiles.length > 0) {
+      const filesToDelete = existingFiles.map(file => `${folderName}${file.name}`);
+      await supabase.storage.from('profile_pictures').remove(filesToDelete);
+    }
+
+    // Convert image URI to file
+    const response = await fetch(imageUri)
+    const blob = await response.blob()
+    const arrayBuffer = await new Promise<ArrayBuffer>((resolve, reject) => {
+      const reader = new FileReader()
+      reader.onload = () => {
+        if (reader.result instanceof ArrayBuffer) {
+          resolve(reader.result)
+        } else {
+          reject(new Error('Failed to convert blob to ArrayBuffer'))
+        }
+      }
+      reader.onerror = () => reject(reader.error)
+      reader.readAsArrayBuffer(blob)
+    })
+
+    // Upload to Supabase storage
+    const { data: uploadData, error: uploadError } = await supabase.storage
+      .from('profile_pictures')
+      .upload(fullPath, arrayBuffer, {
+        contentType: 'image/jpeg',
+      })
+
+    if (uploadError) {
+      throw new Error(`Failed to upload image: ${uploadError.message}`)
+    }
+
+    // Get public URL
+    const { data: urlData } = supabase.storage
+      .from('profile_pictures')
+      .getPublicUrl(fullPath)
+
+    // Update user profile with image URL
+    const { data, error } = await supabase
+      .from('users')
+      .update({ profile_picture: urlData.publicUrl })
+      .eq('phone', "+" + user.phone)
+      .select()
+      .single()
+
+    if (error) {
+      throw new Error(`Failed to update profile with image: ${error.message}`)
+    }
+
+    return data
   } catch (error) {
-    console.error("Error uploading profile picture:", error);
-    throw error;
+    throw error
   }
 }
 
@@ -100,8 +275,36 @@ export const signUp = async (data: {
   profilePicture?: string
 }) => {
   try {
-    const response = await api.post(AUTH.SIGNUP, data)
-    return response.data
+    const { data: { user } } = await supabase.auth.getUser()
+    
+    if (!user) {
+      throw new Error("User not authenticated")
+    }
+
+    const updateData: any = {}
+    if (data.name) updateData.name = data.name
+    if (data.email) updateData.email = data.email
+
+    const { data: updatedUser, error } = await supabase
+      .from('users')
+      .update(updateData)
+      .eq('phone', "+" + user.phone)
+      .select()
+      .single()
+
+    if (error) {
+      throw new Error(`Failed to update user: ${error.message}`)
+    }
+
+    return {
+      userId: updatedUser.user_id,
+      name: updatedUser.name || '',
+      phone: updatedUser.phone,
+      email: updatedUser.email || '',
+      profilePicture: updatedUser.profile_picture || '',
+      status: updatedUser.status,
+      createdAt: updatedUser.created_at,
+    }
   } catch (error) {
     throw error
   }
@@ -110,22 +313,16 @@ export const signUp = async (data: {
 // Function to logout
 export const logout = async () => {
   try {
-    // Get the current token to ensure we have it for the logout request
-    const token = await SecureStore.getItemAsync("access_token")
-    if (!token) {
-      console.log("No access token found, clearing local storage only")
-      await SecureStore.deleteItemAsync("access_token")
-      return
+    const { error } = await supabase.auth.signOut()
+    
+    if (error) {
+      throw new Error(`Failed to sign out: ${error.message}`)
     }
 
-    // Make the logout request with the token
-    await api.post(AUTH.LOGOUT)
+    // Clear local storage
     await SecureStore.deleteItemAsync("access_token")
   } catch (error) {
-    if (error instanceof AxiosError) {
-      console.log("Error logging out:", error.response?.data)
-      console.log("Error status:", error.response?.status)
-    }
+    console.error("Error logging out:", error)
     // Even if the API call fails, clear the local token
     await SecureStore.deleteItemAsync("access_token")
     throw error
@@ -135,22 +332,18 @@ export const logout = async () => {
 // Function to logout from all devices
 export const logoutAll = async () => {
   try {
-    // Get the current token to ensure we have it for the logout request
-    const token = await SecureStore.getItemAsync("access_token")
-    if (!token) {
-      console.log("No access token found, clearing local storage only")
-      await SecureStore.deleteItemAsync("access_token")
-      return
+    // Supabase doesn't have a built-in logout from all devices
+    // We'll just do a regular logout
+    const { error } = await supabase.auth.signOut()
+    
+    if (error) {
+      throw new Error(`Failed to sign out: ${error.message}`)
     }
 
-    // Make the logout request with the token
-    await api.post(AUTH.LOGOUT_ALL)
+    // Clear local storage
     await SecureStore.deleteItemAsync("access_token")
   } catch (error) {
-    if (error instanceof AxiosError) {
-      console.log("Error logging out from all devices:", error.response?.data)
-      console.log("Error status:", error.response?.status)
-    }
+    console.error("Error logging out from all devices:", error)
     // Even if the API call fails, clear the local token
     await SecureStore.deleteItemAsync("access_token")
     throw error
@@ -160,8 +353,8 @@ export const logoutAll = async () => {
 // Function to check if user is authenticated
 export const isAuthenticated = async () => {
   try {
-    const token = await SecureStore.getItemAsync("access_token")
-    return !!token
+    const { data: { user } } = await supabase.auth.getUser()
+    return !!user
   } catch (error) {
     return false
   }

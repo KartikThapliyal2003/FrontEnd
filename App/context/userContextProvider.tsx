@@ -1,7 +1,6 @@
 import { getUserProfile, isAuthenticated, logout } from "@/lib/auth"
 import { UserContextType, UserType } from "@/types/context-types"
 import { showErrorToast } from "@/utils/toast"
-import { AxiosError } from "axios"
 import React, { createContext, useContext, useEffect, useState } from "react"
 
 type UserProviderPropType = {
@@ -50,15 +49,8 @@ export const UserProvider = ({ children }: UserProviderPropType) => {
         setUser(undefined)
       }
     } catch (error) {
-      if (error instanceof AxiosError) {
-        console.error("Error fetching user:", error.response?.data)
-        if (error.response?.status !== 401) { // Don't show error for auth issues
+      console.error("Error fetching user:", error)
           showErrorToast("Profile Error", "Failed to load your profile")
-        }
-      } else {
-        console.error("Error fetching user:", error)
-        showErrorToast("Connection Error", "Please check your connection")
-      }
       setUser(undefined)
       setIsUserAuthenticated(false)
     } finally {

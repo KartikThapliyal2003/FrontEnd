@@ -1,18 +1,16 @@
 import CustomButton from "@/components/custom-button"
 import PhoneInput from "@/components/phone-input"
-import { useUserContext } from "@/context/userContextProvider"
+import AuthLayout from "@/components/ui/AuthLayout"
 import { sendOTP } from "@/lib/auth"
-import { showErrorToast } from "@/utils/toast"
+import { showErrorToast, showSuccessToast } from "@/utils/toast"
 import { router } from "expo-router"
-import React, { useEffect, useState } from "react"
-import { Keyboard, ScrollView, Text, View } from "react-native"
-import { SafeAreaView } from "react-native-safe-area-context"
+import { useState } from "react"
+import { Image, Keyboard, Text, View } from "react-native"
 
 export default function LoginScreen() {
-  const { isLoading: isLoadingUser, user } = useUserContext()
-  const [phone, setPhone] = useState("")
-  const [isLoading, setIsLoading] = useState(false)
+  const [phoneNumber, setPhoneNumber] = useState("")
   const [errorText, setErrorText] = useState("")
+  const [isLoading, setIsLoading] = useState(false)
 
   const handleContinue = async () => {
     try {
@@ -21,68 +19,77 @@ export default function LoginScreen() {
       setIsLoading(true)
 
       // Basic validation
-      if (!phone || phone.length < 8) {
+      if (!phoneNumber || phoneNumber.length < 10) {
         setErrorText("Please enter a valid phone number")
         return
       }
 
-      // Send OTP to the phone number
-      await sendOTP(phone)
+      // Format phone number with country code
+      const formattedPhone = `+91${phoneNumber}`
 
-      // Navigate to OTP verification screen
+      // Send OTP to the phone number
+      await sendOTP(formattedPhone)
+
+      showSuccessToast(
+        "OTP Sent",
+        `Verification code sent to ${formattedPhone}`
+      )
+
+      // Navigate to OTP verification screen with phone number as parameter
       router.push({
-        pathname: "/otp-verification",
-        params: { phone },
+        pathname: "/(auth)/otp-verification",
+        params: { phone: formattedPhone },
       })
     } catch (error: any) {
-      showErrorToast(
-        "Error",
-        error.response?.data?.message || "Failed to send verification code"
-      )
-      console.error("Send OTP Error:", error)
+      // Handle specific API errors
+      const errorMessage =
+        error.response?.data?.message ||
+        error.message ||
+        "Failed to send verification code"
+      showErrorToast("Error", errorMessage)
+      console.log("OTP Send Error:", error.response?.data)
     } finally {
       setIsLoading(false)
     }
   }
 
-  useEffect(() => {
-    if (!isLoadingUser && user) {
-      router.replace("/home")
-    }
-  }, [isLoadingUser, user])
-
   return (
-    <SafeAreaView style={{ flex: 1 }}>
-      <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
-        <View className="flex-1 w-full flex gap-3 justify-center items-center bg-backgroundColor py-6">
-          <Text className="text-3xl font-pextrabold text-textSecondary mb-2 w-[85vw]">
-            Enter your phone
-          </Text>
-          <Text className="text-sm font-pregular text-textSecondary mb-6 w-[85vw]">
-            We'll send you a verification code to confirm your identity
-          </Text>
+    <AuthLayout>
+      <View className="flex items-center justify-center mb-8">
+        <Image
+          source={require("@/assets/images/dela-logo.png")}
+          style={{ width: 100, height: 100 }}
+          resizeMode="contain"
+          className="rounded-xl"
+        />
+        <Text className="text-4xl font-pextrabold text-textSecondary mt-4">
+          Dela
+        </Text>
+      </View>
 
-          <PhoneInput
-            name="Phone Number"
-            value={phone}
-            onChangeFunction={(text) => setPhone(text)}
-            placeholder="Enter your phone number"
-            countryCode="+1"
-            errorText={errorText}
-            setErrorText={setErrorText}
-          />
+      <Text className="text-lg font-pregular text-textSecondary w-[85vw] text-center mb-6">
+        Your reliable ride, just a tap away. Fast, safe & affordable.
+      </Text>
 
-          <CustomButton
-            text="Continue"
-            tailwindClasses="w-[85vw] mt-3"
-            onPressFunction={handleContinue}
-            type="primary"
-            icon={null}
-            isLoading={isLoading}
-            isDisabled={!phone || phone.length < 8}
-          />
-        </View>
-      </ScrollView>
-    </SafeAreaView>
+      <PhoneInput
+        name="Phone Number"
+        placeholder="Enter your mobile number"
+        countryCode="+91"
+        value={phoneNumber}
+        onChangeFunction={setPhoneNumber}
+        errorText={errorText}
+        setErrorText={setErrorText}
+      />
+
+      <CustomButton
+        isLoading={isLoading}
+        isDisabled={phoneNumber.length < 10}
+        text="Continue"
+        tailwindClasses="w-[85vw] mt-3"
+        onPressFunction={handleContinue}
+        type="primary"
+        icon={null}
+      />
+    </AuthLayout>
   )
 }

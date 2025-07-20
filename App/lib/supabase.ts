@@ -19,3 +19,13 @@ export const supabase = createClient<Database>(supabaseUrl, supabaseAnonKey, {
     },
   },
 });
+
+// Helper function to get current user ID
+export const getCurrentUserId = () => {
+  return supabase.auth.getUser().then(({ data: { user } }) => user?.id || null);
+};
+
+// Helper function to get current user phone
+export const getCurrentUserPhone = () => {
+  return supabase.auth.getUser().then(({ data: { user } }) => user?.phone || null);
+};

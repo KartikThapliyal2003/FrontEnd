@@ -3,11 +3,13 @@ import FormInput from "@/components/form-input"
 import ScreenLayout from "@/components/ui/ScreenLayout"
 import UserAvatar from "@/components/ui/UserAvatar"
 import { useUserContext } from "@/context/userContextProvider"
-import { updateUserProfile } from "@/lib/auth"
+import { updateUserProfile, uploadProfilePicture } from "@/lib/auth"
 import { showErrorToast, showSuccessToast } from "@/utils/toast"
 import { router } from "expo-router"
-import React, { useState } from "react"
-import { Keyboard, View } from "react-native"
+import React, { useState, useEffect } from "react"
+import { Keyboard, View, TouchableOpacity, Alert } from "react-native"
+import { Camera } from "lucide-react-native"
+import * as ImagePicker from "expo-image-picker"
 
 export default function EditProfileScreen() {
   const { user, fetchUser } = useUserContext()
@@ -16,6 +18,57 @@ export default function EditProfileScreen() {
   const [isLoading, setIsLoading] = useState(false)
   const [nameError, setNameError] = useState("")
   const [emailError, setEmailError] = useState("")
+  const [imageUri, setImageUri] = useState<string | null>(user?.avatar || null)
+  const [newImageUri, setNewImageUri] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (user) {
+      setName(user.name || "")
+      setEmail(user.email || "")
+      setImageUri(user.avatar || null)
+    }
+  }, [user])
+
+  const handleImagePick = async () => {
+    try {
+      // Request permissions
+      const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync()
+      
+      if (status !== "granted") {
+        Alert.alert("Permission Required", "Please allow access to your photo library to change your profile picture.")
+        return
+      }
+
+      // Launch image picker
+      const result = await ImagePicker.launchImageLibraryAsync({
+        allowsEditing: true,
+        aspect: [1, 1],
+        quality: 0.8,
+      })
+
+      if (!result.canceled && result.assets && result.assets.length > 0) {
+        const selectedImage = result.assets[0]
+        setImageUri(selectedImage.uri) // Update UI immediately
+        setNewImageUri(selectedImage.uri) // Store for later upload
+      }
+    } catch (error) {
+      console.error("Error picking image:", error)
+      showErrorToast("Image Error", "Failed to select image")
+    }
+  }
+
+  const uploadProfileImage = async (uri: string) => {
+    try {
+      // Upload image using the Supabase implementation
+      await uploadProfilePicture(uri)
+      
+      showSuccessToast("Success", "Profile picture updated")
+    } catch (error) {
+      console.error("Error uploading profile picture:", error)
+      showErrorToast("Upload Error", "Failed to upload profile picture")
+      throw error // Re-throw to handle in the parent function
+    }
+  }
 
   const handleSubmit = async () => {
     try {
@@ -35,6 +88,11 @@ export default function EditProfileScreen() {
         name: name.trim(),
         email: email.trim() || undefined,
       })
+
+      // Upload profile picture if a new one was selected
+      if (newImageUri) {
+        await uploadProfileImage(newImageUri)
+      }
 
       // Refresh user data
       await fetchUser()
@@ -58,9 +116,20 @@ export default function EditProfileScreen() {
   return (
     <ScreenLayout title="Edit Profile">
       <View className="px-5">
-        {/* Avatar */}
+        {/* Avatar with Edit Button */}
         <View className="items-center my-6">
-          <UserAvatar size="large" />
+          <View className="relative">
+            <View className="bg-white p-1 rounded-full shadow-lg">
+              <UserAvatar size="large" imageUri={imageUri} />
+            </View>
+            <TouchableOpacity 
+              className="absolute bottom-0 right-0 bg-primary rounded-full p-3 shadow-md"
+              onPress={handleImagePick}
+              activeOpacity={0.7}
+            >
+              <Camera size={18} color="white" />
+            </TouchableOpacity>
+          </View>
         </View>
         
         {/* Form */}

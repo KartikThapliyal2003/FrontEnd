@@ -9,7 +9,7 @@ import {
     getCoordinatesFromAddress,
     getRouteDetails,
 } from "@/lib/mapFunctions"
-import { supabase } from "@/lib/supabase"
+import { bookRide, getCurrentRide } from "@/lib/rides"
 import { showErrorToast, showSuccessToast } from "@/utils/toast"
 import * as Location from "expo-location"
 import { useRouter } from "expo-router"
@@ -33,64 +33,6 @@ type Coordinates = {
 }
 
 import type { RideOption } from "@/types/ride-types"
-
-// Mock ride options data
-const rideOptions: RideOption[] = [
-  {
-    id: "bike-lite",
-    name: "Bike Lite",
-    image: require("@/assets/images/search/bike-lite.png"),
-    price: 49,
-    duration: "18 mins",
-    distance: "-- km",
-    capacity: 1,
-  },
-  {
-    id: "bike",
-    name: "Bike",
-    image: require("@/assets/images/search/bike.png"),
-    price: 69,
-    duration: "18 mins",
-    distance: "-- km",
-    capacity: 1,
-  },
-  {
-    id: "auto",
-    name: "Auto",
-    image: require("@/assets/images/search/auto.png"),
-    price: 99,
-    duration: "20 mins",
-    distance: "-- km",
-    capacity: 3,
-  },
-  {
-    id: "economy",
-    name: "Cab Economy",
-    image: require("@/assets/images/search/cab-economy.png"),
-    price: 149,
-    duration: "22 mins",
-    distance: "-- km",
-    capacity: 4,
-  },
-  {
-    id: "premium",
-    name: "Cab Premium",
-    image: require("@/assets/images/search/cab-premium.png"),
-    price: 249,
-    duration: "22 mins",
-    distance: "-- km",
-    capacity: 4,
-  },
-  {
-    id: "xl",
-    name: "Cab XL",
-    image: require("@/assets/images/search/cab-xl.png"),
-    price: 349,
-    duration: "25 mins",
-    distance: "-- km",
-    capacity: 6,
-  },
-]
 
 // Mock history data
 const recentSearches: RecentPlace[] = [
@@ -145,10 +87,6 @@ export default function SearchScreen() {
   const [selectedRideOption, setSelectedRideOption] = useState("economy")
   const [showRideOptions, setShowRideOptions] = useState(false)
   const [rideOptionsSheetHeight, setRideOptionsSheetHeight] = useState(0)
-
-  // Add state to track bottom sheet position
-  const [bottomSheetPosition, setBottomSheetPosition] = useState(0)
-  const windowHeight = Dimensions.get("window").height
 
   // Add state for dynamic ride options
   const [rideOptions, setRideOptions] = useState<RideOption[]>([
@@ -240,13 +178,43 @@ export default function SearchScreen() {
 
   const [showLocationPicker, setShowLocationPicker] = useState(true)
 
-  // Handle bottom sheet position changes
-  const handleSheetChanges = (index: number) => {
-    // Convert snap point index to actual position
-    // index 0 = 30%, index 1 = 70%
-    const position = index === 0 ? 0.3 : 0.7
-    setBottomSheetPosition(position)
+  // Check for active ride on component mount
+  useEffect(() => {
+    const checkActiveRide = async () => {
+      try {
+        const activeRide = await getCurrentRide()
+        if (activeRide) {
+          Alert.alert(
+            "Active Ride Found",
+            "You already have a ride in progress. Would you like to view it?",
+            [
+              {
+                text: "Cancel",
+                style: "cancel",
+              },
+              {
+                text: "View Ride",
+                onPress: () => {
+                  router.push({
+                    pathname: "/(search)/booking",
+                    params: {
+                      rideId: activeRide.ride_id,
+                    },
+                  })
+                },
+              },
+            ]
+          )
+          // Navigate back to home since user has active ride
+          router.back()
+        }
+      } catch (error) {
+        console.error("Error checking active ride:", error)
   }
+    }
+
+    checkActiveRide()
+  }, [])
 
   // Function to get coordinates from address using our backend
   const getLocationCoords = async (address: string) => {
@@ -271,35 +239,33 @@ export default function SearchScreen() {
         const duration = data.duration.text
         const distance = data.distance.text
 
-        // Map the backend fare IDs to our ride option IDs
-        const fareMapping = {
-          bike_lite: "bike-lite",
-          bike: "bike",
-          auto: "auto",
-          cab_economy: "economy",
-          cab_premium: "premium",
-          cab_xl: "xl",
-        }
+        // Calculate estimated fares based on distance
+        const distanceInKm = data.distance.value / 1000 // Convert meters to kilometers
 
         const updatedOptions = rideOptions.map((option) => {
-          // Get the corresponding backend fare ID
-          const backendFareId = Object.entries(fareMapping).find(
-            ([_, val]) => val === option.id
-          )?.[0]
-          const fare = backendFareId ? data.fares[backendFareId] : null
+          // Calculate estimated fare based on distance and vehicle type
+          let estimatedFare = option.price // Default price
+          
+          // Simple fare calculation based on distance
+          if (distanceInKm > 0) {
+            const baseFare = option.fareBreakdown?.baseFare || 30
+            const perKmRate = option.fareBreakdown?.distanceFare || 10
+            estimatedFare = Math.max(
+              baseFare + (distanceInKm * perKmRate),
+              option.fareBreakdown?.minimumFare || option.price
+            )
+          }
 
           return {
             ...option,
             duration: duration,
             distance: distance,
-            price: fare ? Math.ceil(fare.estimated_fare) : option.price, // Round up to nearest integer
-            fareBreakdown: fare
-              ? {
-                  baseFare: fare.fare_breakdown.base_fare,
-                  distanceFare: fare.fare_breakdown.distance_fare,
-                  minimumFare: fare.fare_breakdown.minimum_fare,
-                }
-              : null,
+            price: Math.ceil(estimatedFare), // Round up to nearest integer
+            fareBreakdown: {
+              baseFare: option.fareBreakdown?.baseFare || 30,
+              distanceFare: option.fareBreakdown?.distanceFare || 10,
+              minimumFare: option.fareBreakdown?.minimumFare || option.price,
+            },
           }
         })
 
@@ -307,6 +273,7 @@ export default function SearchScreen() {
       }
     } catch (error) {
       console.error("Error getting route:", error)
+      showErrorToast("Route Error", "Unable to calculate route. Please try again.")
     }
   }
 
@@ -462,6 +429,11 @@ export default function SearchScreen() {
         return
       }
 
+      if (!pickupCoords || !destinationCoords) {
+        showErrorToast("Location Error", "Please select pickup and destination locations")
+        return
+      }
+
       // Map our ride IDs to backend vehicle types
       const vehicleTypeMapping = {
         "bike-lite": "bike_lite",
@@ -477,29 +449,32 @@ export default function SearchScreen() {
           selectedRideOption as keyof typeof vehicleTypeMapping
         ]
 
-      // Book the ride
-      const { data: ride, error } = await supabase
-        .from("rides")
-        .insert({
-          pickup_location: `(${pickupCoords?.latitude},${pickupCoords?.longitude})`,
-          dropoff_location: `(${destinationCoords?.latitude},${destinationCoords?.longitude})`,
+      // Calculate distance in kilometers
+      const distanceInKm = typeof selectedRide.distance === 'string' 
+        ? parseFloat(selectedRide.distance.replace(/[^\d.]/g, '')) || 0
+        : selectedRide.distance || 0
+
+      // Calculate duration in minutes
+      const durationInMinutes = selectedRide.duration.includes('--') 
+        ? 0 
+        : parseInt(selectedRide.duration.replace(/[^\d]/g, '')) || 0
+
+      // Book the ride using the rides library
+      const ride = await bookRide({
+        pickup_location: {
+          latitude: pickupCoords.latitude,
+          longitude: pickupCoords.longitude,
+        },
+        dropoff_location: {
+          latitude: destinationCoords.latitude,
+          longitude: destinationCoords.longitude,
+        },
           pickup_address: pickup,
           dropoff_address: destination,
-          request_time: new Date().toISOString(),
-          status: "requested",
-          base_fare: selectedRide.fareBreakdown?.baseFare || 0,
-          distance_fare: selectedRide.fareBreakdown?.distanceFare || 0,
-          total_fare: selectedRide.price,
-          distance: parseFloat(selectedRide.distance),
-        })
-        .select()
-        .single()
-
-      if (error) {
-        console.error("Error booking ride:", error)
-        showErrorToast("Booking Error", "Could not book ride. Please try again.")
-        return
-      }
+        vehicle_type: vehicleType as any,
+        distance: distanceInKm,
+        duration: durationInMinutes,
+      })
 
       showSuccessToast("Ride Requested", "Looking for drivers near you")
 
@@ -508,10 +483,10 @@ export default function SearchScreen() {
         pathname: "/(search)/booking",
         params: {
           rideId: ride.ride_id,
-          pickupLat: pickupCoords?.latitude,
-          pickupLng: pickupCoords?.longitude,
-          destLat: destinationCoords?.latitude,
-          destLng: destinationCoords?.longitude,
+          pickupLat: pickupCoords.latitude,
+          pickupLng: pickupCoords.longitude,
+          destLat: destinationCoords.latitude,
+          destLng: destinationCoords.longitude,
           pickupAddress: pickup,
           dropoffAddress: destination,
           vehicleType: selectedRideOption,

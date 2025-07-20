@@ -41,25 +41,20 @@ export const UserProvider = ({ children }: UserProviderPropType) => {
   // Fetch user data from the backend
   const fetchUser = async () => {
     try {
-      console.log("fetchUser: Start fetching user");
       setIsLoading(true)
       const authStatus = await isAuthenticated()
-      console.log("fetchUser: isAuthenticated returned", authStatus);
       setIsUserAuthenticated(authStatus)
 
       if (!authStatus) {
-        console.log("fetchUser: User is not authenticated, setting user to null");
         setUser(null)
         return
       }
 
       const profile = await getUserProfile()
-      console.log("fetchUser: getUserProfile returned", profile);
       if (profile) {
         console.log("User profile fetched:", profile)
         setUser(profile)
       } else {
-        console.log("fetchUser: No profile found, setting user to null");
         setUser(null)
       }
     } catch (error) {
@@ -69,7 +64,6 @@ export const UserProvider = ({ children }: UserProviderPropType) => {
       setIsUserAuthenticated(false)
     } finally {
       setIsLoading(false)
-      console.log("fetchUser: Finished fetching user, isLoading set to false");
     }
   }
 

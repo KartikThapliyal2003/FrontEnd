@@ -1,4 +1,4 @@
-import { Ionicons } from "@expo/vector-icons";
+import { CarFront } from "lucide-react-native";
 import React, { useEffect, useRef } from "react";
 import { Dimensions, StyleSheet, View } from "react-native";
 import MapView, { Marker, PROVIDER_GOOGLE, Polyline } from "react-native-maps";
@@ -131,7 +131,7 @@ const MapComponent = ({
         {driverCoords && (
           <Marker coordinate={driverCoords}>
             <View className="bg-primary p-2 rounded-full">
-              <Ionicons name="car-sport" size={20} color="white" />
+              <CarFront color="white" size={20} />
             </View>
           </Marker>
         )}

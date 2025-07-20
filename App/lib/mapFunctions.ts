@@ -1,44 +1,27 @@
-import { MAPS } from "@/constants/endpoints"
-import api from "@/lib/api"
-
-// Types
-type Coordinates = {
-  latitude: number
-  longitude: number
-}
+import { 
+  getPlaceSuggestions as getPlaceSuggestionsFromMaps,
+  getCoordinatesFromAddress as getCoordinatesFromAddressFromMaps,
+  getCoordinatesFromPlaceId,
+  getRouteDetails as getRouteDetailsFromMaps,
+  Coordinates
+} from "./maps"
 
 // Get place suggestions based on search text
 export const getPlaceSuggestions = async (
   input: string,
   sessionToken?: string
 ) => {
-  const response = await api.get(MAPS.AUTOCOMPLETE, {
-    params: {
-      input,
-      sessionToken,
-    },
-  })
-  return response.data
+  return await getPlaceSuggestionsFromMaps(input, sessionToken)
 }
 
 // Get coordinates from address string
 export const getCoordinatesFromAddress = async (address: string) => {
-  const response = await api.get(MAPS.GEOCODE, {
-    params: {
-      address,
-    },
-  })
-  return response.data
+  return await getCoordinatesFromAddressFromMaps(address)
 }
 
 // Get place details from place ID
 export const getPlaceDetails = async (placeId: string) => {
-  const response = await api.get(MAPS.PLACE_DETAILS, {
-    params: {
-      placeId,
-    },
-  })
-  return response.data
+  return await getCoordinatesFromPlaceId(placeId)
 }
 
 // Get route details between two points
@@ -46,13 +29,7 @@ export const getRouteDetails = async (
   origin: Coordinates,
   destination: Coordinates
 ) => {
-  const response = await api.get(MAPS.DIRECTIONS, {
-    params: {
-      origin,
-      destination,
-    },
-  })
-  return response.data
+  return await getRouteDetailsFromMaps(origin, destination)
 }
 
 // Utility function to decode Google's encoded polyline

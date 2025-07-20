@@ -21,7 +21,7 @@ export default function ScreenLayout({
         {showHeader && (
           <View className="px-5 py-4 flex-row items-center justify-between">
             {title && (
-              <Text className="text-2xl font-pbold text-textPrimary">{title}</Text>
+              <Text className="text-3xl font-psemibold text-textPrimary">{title}</Text>
             )}
             {headerRight}
           </View>

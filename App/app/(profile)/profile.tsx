@@ -57,17 +57,7 @@ export default function ProfileScreen() {
           </View>
         </View>
 
-        {/* Activity Section */}
-        <View className="mb-6">
-          <Text className="mb-2 text-sm font-psemibold text-textSecondary">
-            Recent Activity
-          </Text>
-          <View className="bg-white px-5 py-4 rounded-xl">
-            <Text className="text-base font-pregular text-textSecondary text-center">
-              No recent activity
-            </Text>
-          </View>
-        </View>
+       
       </View>
     </ScreenLayout>
   )

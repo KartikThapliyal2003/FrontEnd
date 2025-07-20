@@ -18,6 +18,7 @@ import {
     Dimensions,
     Image,
     Platform,
+    ScrollView,
     Text,
     TextInput,
     TouchableOpacity,
@@ -131,6 +132,7 @@ interface RideFromDb {
   user_id: string | null
   driver_id: string | null
   vehicle_id: string | null
+  vehicle_type: string | null
   pickup_location: unknown // Raw value, handle as needed
   dropoff_location: unknown // Raw value, handle as needed
   request_time: string
@@ -145,6 +147,8 @@ interface RideFromDb {
   pickup_address: string // Ensure this is always present as per your schema
   dropoff_address: string // Ensure this is always present as per your schema
   promo_code_id?: string | null
+  ride_otp?: string | null
+  ride_otp_expires_at?: string | null
   created_at: string
   updated_at: string
   driver: DriverFromDb | null // Nested driver
@@ -196,11 +200,16 @@ export default function BookingScreen() {
   const [cancelReason, setCancelReason] = useState("")
   const [otherReason, setOtherReason] = useState("")
   const [loadingProgress, setLoadingProgress] = useState(0)
-  const [vehicleType, setVehicleType] = useState(params.vehicleType as string)
   const [isCancelling, setIsCancelling] = useState(false)
   const [driverEta, setDriverEta] = useState<string | null>(null)
   const [driverDistance, setDriverDistance] = useState<string | null>(null)
   const [prevStatus, setPrevStatus] = useState<RideStatus | null>(null)
+  const [pickupCoords, setPickupCoords] = useState<Coordinates | null>(null)
+  const [destinationCoords, setDestinationCoords] = useState<Coordinates | null>(null)
+  const [vehicleType, setVehicleType] = useState<string>(params.vehicleType as string || "")
+  const [pickupAddress, setPickupAddress] = useState<string>(params.pickupAddress as string || "")
+  const [dropoffAddress, setDropoffAddress] = useState<string>(params.dropoffAddress as string || "")
+  const [rideOtp, setRideOtp] = useState<string | null>(null)
 
   // Define vehicle images mapping INSIDE the component
   const VEHICLE_IMAGES: { [key: string]: any } = {
@@ -217,25 +226,21 @@ export default function BookingScreen() {
   const [bottomSheetPosition, setBottomSheetPosition] = useState(0)
   const [bottomSheetHeight, setBottomSheetHeight] = useState(0)
 
-  // Memoize coordinates
-  const pickupCoords = useMemo(
-    () => ({
+  // Initialize coordinates from params if available
+  useEffect(() => {
+    if (params.pickupLat && params.pickupLng) {
+      setPickupCoords({
       latitude: parseFloat(params.pickupLat as string),
       longitude: parseFloat(params.pickupLng as string),
-    }),
-    [params.pickupLat, params.pickupLng]
-  )
-
-  const destinationCoords = useMemo(
-    () => ({
+      })
+    }
+    if (params.destLat && params.destLng) {
+      setDestinationCoords({
       latitude: parseFloat(params.destLat as string),
       longitude: parseFloat(params.destLng as string),
-    }),
-    [params.destLat, params.destLng]
-  )
-
-  const pickupAddress = params.pickupAddress as string
-  const dropoffAddress = params.dropoffAddress as string
+      })
+    }
+  }, [params.pickupLat, params.pickupLng, params.destLat, params.destLng])
 
   // Get the display name for the vehicle type
   const getVehicleDisplayName = (type: string) => {
@@ -424,6 +429,50 @@ export default function BookingScreen() {
       if (rideDataToSet) {
         setRideDetails(rideDataToSet)
         setStatus(rideDataToSet.status as RideStatus)
+        
+        // Set coordinates from database if not already set from params
+        if (!pickupCoords && rideDataToSet.pickup_location) {
+          const parsedPickup = parsePointValue(rideDataToSet.pickup_location)
+          if (parsedPickup) {
+            setPickupCoords(parsedPickup)
+          }
+        }
+        
+        if (!destinationCoords && rideDataToSet.dropoff_location) {
+          const parsedDropoff = parsePointValue(rideDataToSet.dropoff_location)
+          if (parsedDropoff) {
+            setDestinationCoords(parsedDropoff)
+          }
+        }
+        
+        // Set addresses from database if not already set from params
+        if (!pickupAddress && rideDataToSet.pickup_address) {
+          setPickupAddress(rideDataToSet.pickup_address)
+        }
+        
+        if (!dropoffAddress && rideDataToSet.dropoff_address) {
+          setDropoffAddress(rideDataToSet.dropoff_address)
+        }
+        
+        // Set vehicle type from database if not already set from params
+        if (!vehicleType && rideDataToSet.vehicle_type) {
+          // Map database vehicle type to display type
+          const vehicleTypeMapping: { [key: string]: string } = {
+            "bike_lite": "bike-lite",
+            "bike": "bike",
+            "auto": "auto",
+            "cab_economy": "economy",
+            "cab_premium": "premium",
+            "cab_xl": "xl",
+          }
+          setVehicleType(vehicleTypeMapping[rideDataToSet.vehicle_type] || rideDataToSet.vehicle_type)
+        }
+        
+        // Set ride OTP from database
+        if (rideDataToSet.ride_otp) {
+          setRideOtp(rideDataToSet.ride_otp)
+        }
+        
         const currentDriverFromRide = rideDataToSet.driver
 
         if (
@@ -454,7 +503,7 @@ export default function BookingScreen() {
         }
       }
     },
-    [pickupAddress, dropoffAddress, driver, params.rideId]
+    [pickupAddress, dropoffAddress, driver, params.rideId, pickupCoords, destinationCoords]
   )
 
   const fetchDriverDetails = useCallback(async (driverUserId: string) => {
@@ -683,6 +732,7 @@ export default function BookingScreen() {
       }
       // If we're in accepted status, show route from driver to pickup
       else if (status === "accepted" && driver?.current_location && pickupCoords) {
+        const {latitude, longitude} = pickupCoords
         console.log("Initializing driver-to-pickup route");
         const driverToPickupData = await getRouteDetails(
           driver.current_location,
@@ -853,14 +903,19 @@ export default function BookingScreen() {
     <SafeAreaView style={{ flex: 1 }}>
       <View style={{ flex: 1 }}>
         <MapComponent
-          pickupCoords={pickupCoords}
-          destinationCoords={status !== "accepted" ? destinationCoords : undefined}
+          pickupCoords={pickupCoords || undefined}
+          destinationCoords={status !== "accepted" ? (destinationCoords || undefined) : undefined}
           driverCoords={driver?.current_location || undefined}
           routeCoordinates={(status === "requested" || status === "in_progress") ? routeToDestination : undefined}
           driverRouteCoordinates={status === "accepted" ? routeToPickup : undefined}
           bottomSheetHeight={bottomSheetHeight}
-          region={{
+          region={pickupCoords ? {
             ...pickupCoords,
+            latitudeDelta: 0.02,
+            longitudeDelta: 0.02,
+          } : {
+            latitude: 20.5937, // Default to India center
+            longitude: 78.9629,
             latitudeDelta: 0.02,
             longitudeDelta: 0.02,
           }}
@@ -877,8 +932,9 @@ export default function BookingScreen() {
             borderTopRightRadius: 20,
           }}
         >
+          <ScrollView>    
           <BottomSheetView
-            className="flex-1 p-4"
+            className="flex-1 p-4 "
             onLayout={(event) => {
               const { height } = event.nativeEvent.layout
               setBottomSheetHeight(height)
@@ -946,8 +1002,7 @@ export default function BookingScreen() {
                   numberOfLines={2}
                   className="flex-1 ml-3 text-sm font-pregular text-textSecondary"
                 >
-                  {pickupAddress ||
-                    `${pickupCoords.latitude}, ${pickupCoords.longitude}`}
+                  {pickupAddress || "Loading pickup address..."}
                 </Text>
               </View>
               <View className="flex-row items-center">
@@ -958,8 +1013,7 @@ export default function BookingScreen() {
                   numberOfLines={2}
                   className="flex-1 ml-3 text-sm font-pregular text-textSecondary"
                 >
-                  {dropoffAddress ||
-                    `${destinationCoords.latitude}, ${destinationCoords.longitude}`}
+                  {dropoffAddress || "Loading dropoff address..."}
                 </Text>
               </View>
             </View>
@@ -985,6 +1039,19 @@ export default function BookingScreen() {
                     <Ionicons name="call" size={20} color={Colours.primary} />
                   </TouchableOpacity>
                 </View>
+                
+                {/* Ride OTP Display */}
+                {status === "accepted" && rideOtp && (
+                  <View className="mb-3 p-3 bg-primary/5 rounded-lg">
+                    <Text className="text-xs font-pregular text-textTertiary mb-1">
+                      Share this OTP with your driver
+                    </Text>
+                    <Text className="text-lg font-pbold text-primary text-center">
+                      {rideOtp}
+                    </Text>
+                  </View>
+                )}
+                
                 {driver.vehicle && (
                   <View>
                     <Text className="text-sm font-pregular text-textTertiary">
@@ -1026,6 +1093,7 @@ export default function BookingScreen() {
               </TouchableOpacity>
             )}
           </BottomSheetView>
+          </ScrollView>
         </BottomSheet>
         {/* Cancel Ride Bottom Sheet */}
         <BottomSheet
