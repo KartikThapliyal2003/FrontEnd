@@ -11,11 +11,8 @@ import DriverPageLayout from "@/components/driver/DriverPageLayout"
 import ContentCard from "@/components/driver/ContentCard"
 import AvatarUpload from "@/components/driver/AvatarUpload"
 import { ArrowLeft, Car } from "lucide-react"
-import { AUTH } from "@/constants/endpoints"
-import axios from "axios"
 import { useAuthContext } from "@/context/AuthProvider"
-import api from "@/utils/api"
-import { updateProfile } from "@/lib/authFunctions"
+import { updateProfile, uploadProfilePicture } from "@/lib/authFunctions"
 
 interface ProfileData {
   name: string
@@ -45,11 +42,11 @@ function EditProfile() {
   // Using api instance directly
 
   useEffect(() => {
-    if (user?.user) {
+    if (user?.users) {
       setFormData({
-        name: user.user.name || "",
-        phone: user.user.phone || "",
-        address: user.address,
+        name: user.users.name || "",
+        phone: user.users.phone || "",
+        address: user.address || "",
       })
     }
   }, [user])
@@ -93,20 +90,12 @@ function EditProfile() {
 
       await updateProfile({
         name: formData.name,
-        phone: formData.phone || null,
-        address: formData.address || null,
+        address: formData.address || undefined,
       })
 
       if (avatar) {
-        const formDataObj = new FormData()
-        formDataObj.append("avatar", avatar)
-
         try {
-          await api.post(AUTH.UPLOAD_PROFILE_PICTURE, formDataObj, {
-            headers: {
-              "Content-Type": "multipart/form-data",
-            },
-          })
+          await uploadProfilePicture(avatar)
         } catch (avatarError) {
           console.error("Error uploading avatar:", avatarError)
           showError("Profile updated but failed to upload avatar.")
@@ -115,19 +104,12 @@ function EditProfile() {
         }
       }
 
+      await fetchUser() // Refresh user data
       showSuccess("Profile updated successfully")
       router.push("/driver/profile")
     } catch (error) {
-      if (axios.isAxiosError(error)) {
-        if (error.response?.status === 401) {
-          showError("Session expired. Please log in again.")
-          localStorage.removeItem("access_token")
-          router.push("/driver/login")
-        } else if (error.response?.status === 403) {
-          showError("Email verification required to update profile.")
-        } else {
-          showError("Failed to update profile. Please try again.")
-        }
+      if (error instanceof Error) {
+        showError(error.message)
       } else {
         showError("An unexpected error occurred. Please try again later.")
       }
@@ -160,8 +142,7 @@ function EditProfile() {
         <form onSubmit={handleSubmit} className="space-y-6">
           <AvatarUpload
             name={formData.name}
-            // avatarUrl={formData.avatarUrl}
-            avatarUrl={null}
+            avatarUrl={user?.users?.profile_picture ?? null}
             onChange={handleAvatarChange}
             error={errors.avatar}
           />
@@ -201,22 +182,6 @@ function EditProfile() {
           </div>
         </form>
 
-        <div className="mt-8 pt-8 border-t">
-          <h3 className="text-lg font-semibold mb-4">Vehicle Management</h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <Link href="/driver/profile/edit-vehicle">
-              <div className="p-4 border rounded-lg bg-gray-50 flex items-center hover:bg-gray-100 transition-colors cursor-pointer">
-                <Car size={24} className="text-secondary mr-3" />
-                <div>
-                  <h4 className="font-medium">Manage Vehicles</h4>
-                  <p className="text-sm text-gray-600">
-                    Add, edit, or remove your vehicles
-                  </p>
-                </div>
-              </div>
-            </Link>
-          </div>
-        </div>
       </ContentCard>
     </DriverPageLayout>
   )

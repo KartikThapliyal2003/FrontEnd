@@ -3,8 +3,7 @@ import { ChevronRight, RefreshCw, X, User, Crop } from "lucide-react"
 import Image from "next/image"
 import Croppie from "croppie"
 import "croppie/croppie.css"
-import api from "@/utils/api"
-import { AUTH } from "@/constants/endpoints"
+import { uploadProfilePicture } from "@/lib/authFunctions"
 import { showError } from "@/utils/toast"
 import { AxiosError } from "axios"
 
@@ -127,22 +126,12 @@ export default function SignupForm({
 
       let profilePictureUrl = ""
       if (croppedBlob) {
-        const pictureFormData = new FormData()
         const file = new File([croppedBlob], "profile_picture.jpg", {
           type: "image/jpeg",
         })
-        pictureFormData.append("file", file)
-
-        const response = await api.post(
-          AUTH.UPLOAD_PROFILE_PICTURE,
-          pictureFormData,
-          {
-            headers: {
-              "Content-Type": "multipart/form-data",
-            },
-          }
-        )
-        profilePictureUrl = response.data.url
+        
+        const result = await uploadProfilePicture(file)
+        profilePictureUrl = result.profile_picture || ""
       }
 
       const formData: SignupFormData = {

@@ -75,10 +75,10 @@ function Profile() {
           <div className="bg-white rounded-2xl shadow-sm overflow-hidden border border-gray-100">
             <div className="bg-gradient-to-r from-gray-50 to-white border-b border-gray-100">
               <ProfileHeader
-                name={user.users.name || ""}
-                email={user.users.email || ""}
+                name={user.users?.name || ""}
+                email={user.users?.email || ""}
                 isEmailVerified={true}
-                avatarUrl={user.users.profile_picture}
+                avatarUrl={user.users?.profile_picture ?? null}
               />
               <div className="px-8 py-4">
                 <ProfileActions
@@ -106,7 +106,7 @@ function Profile() {
                   <div className="space-y-6">
                     <InfoItem
                       label="Phone"
-                      value={user.users.phone || ""}
+                      value={user.users?.phone || ""}
                       icon={Phone}
                       className="text-lg"
                     />
@@ -163,7 +163,7 @@ function Profile() {
                     <div className="space-y-4">
                       {vehicles.map((vehicle) => (
                         <div
-                          key={vehicle.id}
+                          key={vehicle.vehicle_id}
                           className="bg-gray-50 rounded-xl p-6 hover:bg-gray-100 transition-colors"
                         >
                           <div className="flex justify-between items-start mb-4">
@@ -174,7 +174,7 @@ function Profile() {
                               <p className="text-gray-500">{vehicle.year}</p>
                             </div>
                             <Link
-                              href={`/driver/profile/edit-vehicle?id=${vehicle.id}`}
+                              href={`/driver/profile/edit-vehicle?id=${vehicle.vehicle_id}`}
                               className="p-2 hover:bg-white rounded-lg transition-colors"
                             >
                               <Edit className="w-5 h-5 text-gray-400 hover:text-gray-600" />
@@ -187,7 +187,7 @@ function Profile() {
                                 Vehicle Type
                               </p>
                               <p className="font-medium">
-                                {getVehicleTypeLabel(vehicle.vehicleType)}
+                                {getVehicleTypeLabel(vehicle.vehicle_type || "")}
                               </p>
                             </div>
                             <div className="space-y-1">
@@ -195,29 +195,20 @@ function Profile() {
                                 Registration
                               </p>
                               <p className="font-medium">
-                                {vehicle.registrationNumber}
+                                {vehicle.license_plate}
                               </p>
                             </div>
+                            {/* Status and Active fields are not present in Vehicle type, so we can remove or set placeholders */}
                             <div className="space-y-1">
                               <p className="text-sm text-gray-500">Status</p>
-                              <span
-                                className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-sm font-medium ${getStatusColor(
-                                  vehicle.verificationStatus
-                                )}`}
-                              >
-                                {vehicle.verificationStatus}
+                              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-sm font-medium bg-gray-50 text-gray-700">
+                                Pending
                               </span>
                             </div>
                             <div className="space-y-1">
                               <p className="text-sm text-gray-500">Active</p>
-                              <span
-                                className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-sm font-medium ${
-                                  vehicle.isActive
-                                    ? "bg-green-50 text-green-700"
-                                    : "bg-gray-50 text-gray-700"
-                                }`}
-                              >
-                                {vehicle.isActive ? "Yes" : "No"}
+                              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-sm font-medium bg-gray-50 text-gray-700">
+                                Yes
                               </span>
                             </div>
                           </div>
@@ -242,14 +233,20 @@ function Profile() {
                     <DocumentItem
                       title="Driver's License"
                       url={user.license_file_path}
+                      documentNumber={user.license_document_number}
+                      expiryDate={user.license_expiry_date}
                     />
                     <DocumentItem
                       title="Vehicle Insurance"
                       url={user.insurance_file_path}
+                      documentNumber={user.insurance_document_number}
+                      expiryDate={user.insurance_expiry_date}
                     />
                     <DocumentItem
                       title="Vehicle Registration"
                       url={user.rc_file_path}
+                      documentNumber={user.rc_number}
+                      expiryDate={user.rc_expiry_date}
                     />
                   </div>
 

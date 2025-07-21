@@ -75,11 +75,11 @@ function EditVehicleContent() {
     try {
       const vehicles = await getVehicles()
       if (vehicles) {
-        const vehicle = vehicles.find((v: Vehicle) => v.id === vehicleId)
+        const vehicle = vehicles.find((v: Vehicle) => v.vehicle_id === vehicleId)
         if (vehicle) {
           setVehicle(vehicle)
           setFormData({
-            vehicleType: vehicle.vehicleType,
+            vehicleType: vehicle.vehicle_type as VehicleFormData['vehicleType'],
             model: vehicle.model,
             make: vehicle.make,
             year: vehicle.year.toString(),
@@ -151,7 +151,7 @@ function EditVehicleContent() {
 
       const updateData: Partial<VehicleData> = {}
 
-      if (formData.vehicleType !== vehicle.vehicleType) {
+      if (formData.vehicleType !== vehicle.vehicle_type) {
         updateData.vehicleType = formData.vehicleType
       }
       if (formData.model !== vehicle.model) {
@@ -249,7 +249,7 @@ function EditVehicleContent() {
               <p>
                 Registration Number:{" "}
                 <span className="text-secondary font-medium">
-                  {vehicle.registrationNumber}
+                  {vehicle.license_plate}
                 </span>
               </p>
             </div>

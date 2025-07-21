@@ -16,8 +16,7 @@ import OtpInput from "@/components/auth/OtpInput"
 import SignupForm from "@/components/auth/SignupForm"
 import VehicleDetailsForm from "@/components/auth/VehicleDetailsForm"
 import DocumentsUploadForm from "@/components/auth/DocumentsUploadForm"
-import api from "@/utils/api"
-import { AUTH } from "@/constants/endpoints"
+import { uploadDriverDocuments } from "@/lib/authFunctions"
 import { useAuthContext } from "@/context/AuthProvider"
 import NavBar from "@/components/NavBar"
 import { AxiosError } from "axios"
@@ -134,7 +133,7 @@ export default function AuthPage() {
 
     try {
       setIsSubmitting(true)
-      const response = await verifyOtp(fullPhone, otpString, true)
+      const response = await verifyOtp(fullPhone, otpString)
 
       // Set the access token in the auth context
       if (response.access_token) {
@@ -281,11 +280,7 @@ export default function AuthPage() {
         }
       }
 
-      await api.post(AUTH.UPLOAD_DRIVER_DOCUMENT, formData, {
-        headers: {
-          "Content-Type": "multipart/form-data",
-        },
-      })
+      await uploadDriverDocuments(formData)
       await fetchUser()
       router.push("/driver/profile")
       showSuccess(
