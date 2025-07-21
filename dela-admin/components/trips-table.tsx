@@ -320,18 +320,20 @@ export function TripsTable({ selectedDriverId }: { selectedDriverId?: string }) 
     let pickupCoords = "0,0";
     let dropoffCoords = "0,0";
     
-    // Expecting coordinates in the form "(latitude,longitude)" as a string
+    // Expecting coordinates in the form "(longitude,latitude)" as a string
     if (trip.pickup_location && typeof trip.pickup_location === 'string') {
       // Remove parentheses and whitespace, then split by comma
       const coords = trip.pickup_location.replace(/[()]/g, '').split(',');
       if (coords.length === 2) {
-        pickupCoords = `${coords[0].trim()},${coords[1].trim()}`;
+        // Format for Google Maps: latitude,longitude
+        pickupCoords = `${coords[1].trim()},${coords[0].trim()}`;
       }
     }
     if (trip.dropoff_location && typeof trip.dropoff_location === 'string') {
       const coords = trip.dropoff_location.replace(/[()]/g, '').split(',');
       if (coords.length === 2) {
-        dropoffCoords = `${coords[0].trim()},${coords[1].trim()}`;
+        // Format for Google Maps: latitude,longitude
+        dropoffCoords = `${coords[1].trim()},${coords[0].trim()}`;
       }
     }
     

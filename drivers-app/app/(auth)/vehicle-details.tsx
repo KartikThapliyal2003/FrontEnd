@@ -17,12 +17,12 @@ import CustomButton from "@/components/custom-button"
 import { Colours } from "@/constants/colours"
 
 const vehicleTypes = [
-  { id: "bike_lite", name: "Bike Lite", icon: "🚲" },
-  { id: "bike", name: "Bike", icon: "🏍️" },
-  { id: "auto", name: "Auto", icon: "🛺" },
-  { id: "cab_economy", name: "Cab Economy", icon: "🚗" },
-  { id: "cab_premium", name: "Cab Premium", icon: "🚙" },
-  { id: "cab_xl", name: "Cab XL", icon: "🚐" },
+  { id: "bike_lite", name: "Bike Lite" },
+  { id: "bike", name: "Bike" },
+  { id: "auto", name: "Auto" },
+  { id: "cab_economy", name: "Cab Economy" },
+  { id: "cab_premium", name: "Cab Premium" },
+  { id: "cab_xl", name: "Cab XL" },
 ]
 
 const VehicleDetailsScreen = () => {
@@ -123,7 +123,6 @@ const VehicleDetailsScreen = () => {
                     }
                   `}
                 >
-                  <Text className="text-2xl mr-2">{vehicle.icon}</Text>
                   <Text className={`font-pmedium ${
                     selectedVehicleType === vehicle.id
                       ? 'text-primary'
